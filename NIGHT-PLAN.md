@@ -40,5 +40,5 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        listing every section with its line range.
 - [x] 8. Docs: update `README.md` / `docs/DEVELOPING.md` "Known open" with tonight's findings.
 - [x] 9. Userscripts: lint `userscripts/*.js` (node --check), fix obvious bugs, note risks.
-- [ ] 10. Publish prep checklist: confirm license, credit to refact0r's system24,
+- [x] 10. Publish prep checklist: confirm license, credit to refact0r's system24,
        @homepageURL/@updateURL handling in build.py, flavours build cleanly.

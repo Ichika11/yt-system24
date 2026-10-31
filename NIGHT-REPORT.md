@@ -231,3 +231,17 @@ Risks noted, not changed:
   The capture-phase `wheel` listener dismisses the preview on ANY wheel, including
   over the player volume. Harmless, since dismiss only acts when a preview is visible.
   No bugs found.
+
+## 10. Publish prep checklist
+
+| check | result |
+|---|---|
+| LICENSE | MIT, "Copyright (c) 2026 ichika". Template `@license MIT` matches. ✅ |
+| Credit to refact0r | README line 6 (intro) and line 117 (licence), template `@description`. ✅ System24 is MIT too, and no code is copied, only the grammar, so attribution in the README is enough. |
+| `@homepageURL` / `@supportURL` | Present in the template, carried into every build. ✅ |
+| `@updateURL` | build.py adds it to `dist/` ONLY (anchored on `@supportURL`), never to the template or the local pywal copy. Each flavour points at its OWN raw URL. ✅ |
+| Flavours build cleanly | Ran `tools/flavours.py` in a throwaway `git archive` copy (/tmp/night-tools/fl, so the worktree's dist/ is untouched). All 8: 460 rules, 0 tinycss2 errors, braces balanced, no unrendered `{colorN}`, correct per-file `@updateURL`. ✅ |
+| **dist/ is stale** | ⚠️ `dist/` (snapshot + 8 flavours) is at **@version 2.6.65**; the template is 2.6.71. Run `python3 tools/build.py && python3 tools/flavours.py` on main before publishing. Not run tonight: it would rewrite dist/ from the night branch and read the live pywal palette. |
+| `@description` | ⚠️→✅ It still said "Covers youtube.com, YouTube Music and Shorts", but YT Music has been unmatched since 2.6.64. **Changed** to "Covers youtube.com, including Shorts." (metadata line only; @version untouched). |
+| Flavour `@description` | ⚠️ The flavours inherit "re-themed from the desktop wallpaper by pywal", which is wrong for a fixed palette. Would need `tools/flavours.py` to rewrite the line. Left for the owner. |
+| Userscripts | videotint needs its `@version` bumped (item 9) before publishing. |
