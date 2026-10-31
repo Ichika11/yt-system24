@@ -49,3 +49,11 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        defined (outside YouTube's own --yt-spec-* family).
 - [x] 13. Hover/focus consistency: list `:hover` rules on interactive elements that have no
        `:focus-visible` / `:has(:focus-visible)` twin. Report-only unless the twin is trivial.
+- [x] 14. Case-sensitivity audit: `[class*=…]` / `[class^=…]` attribute selectors whose
+       camelCase YouTube class name is written with a capital first letter (the
+       `ShortsLockupViewModel` trap in DEVELOPING.md › Debugging). Fix provable ones.
+- [ ] 15. Wrapper `:focus-visible` audit: `ytd-*-renderer:focus-visible`,
+       `yt-icon-button:focus-visible` etc. that can never match (host never takes focus).
+       Rewrite as `HOST:has(:focus-visible)` where the intent is unambiguous; list the rest.
+- [ ] 16. `position … !important` audit: list every `position` declared `!important` on an
+       element YouTube may move at runtime (Debugging trap). Report only.

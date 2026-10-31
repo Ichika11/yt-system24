@@ -374,3 +374,35 @@ Top decisions for the owner:
 
 Live checks needed: Tab-through of every new focus ring, light-palette static-overlay
 text, the volume-handle `background` shorthand, and search rows if they move to lockups.
+
+---
+
+## Run 2 (2026-11-01, ~03:00): items 14–16 added and done
+
+1–13 were already ticked, so three new static items were appended to the backlog.
+
+## 14. Case-sensitivity audit of `[class*=…]`: report only, no changes
+
+Every `[class*|^|$|~=…]` value that starts with a capital letter (38 occurrences, ~20
+distinct strings). A capital-first `*=` fragment is only dead if the real class has the
+fragment at its very start, i.e. a camelCase class with no `yt` prefix, like the
+`shortsLockupViewModelHost` case that is already fixed (`[class*="hortsLockupViewModel"]`
+at ~3184, `[class~="shortsLockupViewModelHost"]` at ~1517).
+
+- **Safe, mid-name fragments** (YouTube ships these as `yt…`-prefixed camelCase, so
+  `*=` still matches): `ContentMetadataViewModel`, `TouchFeedbackShape`, `FocusRing`,
+  `PageHeaderViewModelTitle`, `ThumbnailBadgeViewModel`, `ThumbnailOverlayBadgeViewModel`,
+  `ThumbnailBottomOverlayViewModel`, `ThumbnailOverlayProgressBar`, `ButtonShape`
+  (and its lowercase twin `buttonShape` at ~3081 covers both spellings).
+- **Needs live check: prefix unknown.** `[class*="ReelMetapanelViewModel"]` (~3182,
+  Shorts). If the host class is `reelMetapanelViewModel…` (no `yt`, like the Shorts
+  lockup), this selector is dead. Fix would be `[class*="eelMetapanelViewModel"]`, the same
+  trick as the lockup. `[class*="ArrowContainer"]` (~367, chip-bar arrows) has the same
+  question.
+- **Short generic fragments** (`Menu`, `MenuButton`, `Wash`, `Slider`, `TabBar`,
+  `Progress`, `Gradient`, `TouchFeedback`): always used mid-name in YouTube's classes.
+  Dropping the first letter would broaden them dangerously (`enu`, `ash`), so leave them.
+- No `[class^=…]` / `[class$=…]` selectors exist. Those would be the ones most exposed
+  to prefix/case drift.
+
+Nothing changed. Every possible fix depends on a live DOM class dump.
