@@ -486,3 +486,25 @@ rows, YT Music player-bar buttons), plus a section-map refresh. Everything else 
 report-only. New live checks: `[class*="ReelMetapanelViewModel"]` and
 `[class*="ArrowContainer"]` class prefixes, whether chip and channel-tab hosts take focus,
 and Tab through the ⋮/avatar menus.
+
+---
+
+## Run 3 (2026-11-01, ~04:00): items 17–19 added and done
+
+1–16 were already ticked, so three new static items were appended to the backlog.
+(tinycss2 isn't installed system-wide. It was pip-installed with `--target /tmp/night-py`
+and `--no-cache-dir`, so nothing landed in `~/.local` or `~/.cache`. Audit scripts live
+in `/tmp/night-py` too, outside the repo.)
+
+## 17. Duplicate-property audit: clean, no changes
+
+Parsed all 463 qualified rules (including the ones inside `@media`) with tinycss2 and
+looked for the same property declared twice in one block.
+
+- **0 exact duplicates, 0 differing-value pairs.** Every block declares each property once.
+- Extra pass: a longhand followed later in the same block by a shorthand that resets it
+  (e.g. `border-color` then `border`, at equal or higher importance). There was one hit,
+  `border-radius` before `border` in the chip-bar arrows rule (~436), and it's a false
+  positive: the `border` shorthand doesn't reset `border-radius`. So no dead longhands.
+
+Nothing changed.
