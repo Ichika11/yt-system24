@@ -347,3 +347,30 @@ Player `.ytp-time-wrapper` (2320) isn't focusable. Compact-renderer
 Needs live check: `.ytp-menuitem:focus-visible`. YouTube moves focus into the settings
 menu programmatically when it opens. Confirm that a MOUSE-opened menu doesn't show a ring
 on its first row (it shouldn't: focus-visible follows the last input modality).
+
+---
+
+## Morning summary
+
+Items 1–13 are done (11–13 were added tonight once 1–10 were ticked). Each one is its own
+commit on `night`; review with `git diff main..night`.
+
+Template changes, all additive or value-preserving:
+- Keyboard focus rings (item 4) on bell/mic, icon buttons, chip arrows, rail, drawer,
+  hamburger and player controls. More twins (item 13) on menu, queue, transcript and
+  settings rows.
+- camelCase `ytSpecButtonShapeNext` twins for the masthead (item 6).
+- `--s24-hair` in two padding calcs (item 3).
+- A SECTION MAP comment and the new `tools/section-map.py` (item 7).
+- `@description` no longer claims YouTube Music. `@version` was not touched.
+
+videotint.user.js has 2 race/flicker fixes; **bump its @version to 1.11 on merge**.
+
+Top decisions for the owner:
+1. `--yt-muted` alpha 0.55 fails WCAG 4.5:1 in 6/8 flavours (latte 2.5:1, gruvbox-light 3.0:1).
+2. `dist/` is stale at 2.6.65. Rebuild before publishing.
+3. Dead knobs `--s24-shelf-meta` and `--yt-hover-fill`: wire them up or drop them.
+4. The 2.6.71 blocks sit in §15 BRANDING instead of §10/§11.
+
+Live checks needed: Tab-through of every new focus ring, light-palette static-overlay
+text, the volume-handle `background` shorthand, and search rows if they move to lockups.
