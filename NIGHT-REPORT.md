@@ -284,3 +284,26 @@ Takeaways:
   muted-alpha concern applies to them, more so on light wallpapers.
 - Doc nit: `tools/flavours.py` docstring calls rose "tier 2" and lime "tier 3". The
   template §1 says lime = tier 2 (queue/playlist), rose = tier 3 (comments/sidebar).
+
+## 12. Dead-token hunt: report only
+
+Custom properties defined in the template vs. `var()` reads (comments stripped). The
+userscripts were also checked, since they set some tokens inline.
+
+Defined, never read (excluding YouTube's own `--yt-spec-*`, `--ytmusic-*`, `--yt-brand-*`,
+and the `--yt-lightsource-*` repoints, which YouTube reads):
+- **`--s24-shelf-meta: 78px`** (§1, line ~134). It has a long comment ("min height of a
+  shelf card's metadata block, so one-line and two-line titles produce equal-sized
+  hover rings"), but **nothing has ever consumed it**. `git log -G` shows it arrived in
+  the initial commit and was never wired up. Either the equal-height rule was lost, or it
+  never landed. Owner: wire it to the shelf lockup metadata `min-height`
+  (**needs live check** on /feed/you), or drop it.
+- **`--yt-hover-fill: var(--yt-panel)`** (§1, line ~105). Never read (also in item 1).
+
+Read, never defined in CSS:
+- `--yt-next-tint`, `--yt-next-ink` (~2526). Set inline by videotint.user.js on the
+  Next tooltip only, and the rule is gated on `[data-s24-tint]`. `--yt-next-ink` has a
+  `var(--yt-text)` fallback. That's the documented contract, so no issue.
+
+Nothing removed: both dead tokens are in the "edit by hand" block, where removing a
+knob is a user-facing change.
