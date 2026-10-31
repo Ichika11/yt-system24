@@ -21,7 +21,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 
 ## Backlog (in order)
 
-- [ ] 1. Light-mode audit: find hardcoded dark literals (#000, #0f0f0f, #111…, rgba(0,0,0,…)),
+- [x] 1. Light-mode audit: find hardcoded dark literals (#000, #0f0f0f, #111…, rgba(0,0,0,…)),
        dark-only scrims/overlays, `filter: invert()` / `mix-blend-mode` hacks, and
        `--yt-on-accent` / `--yt-hover-fill` derivations that assume a dark bg. Replace with
        tokens where safe; list the rest.
