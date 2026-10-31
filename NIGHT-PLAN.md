@@ -42,7 +42,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 - [x] 9. Userscripts: lint `userscripts/*.js` (node --check), fix obvious bugs, note risks.
 - [x] 10. Publish prep checklist: confirm license, credit to refact0r's system24,
        @homepageURL/@updateURL handling in build.py, flavours build cleanly.
-- [ ] 11. Contrast check (static): WCAG ratios of the token pairs the theme actually paints
+- [x] 11. Contrast check (static): WCAG ratios of the token pairs the theme actually paints
        (text/bg, text/panel, muted/bg, hot/bg, hot/panel, bg-on-hot, alert badge) for all 8
        flavours. Report failures; no palette changes.
 - [ ] 12. Dead-token hunt: custom properties defined but never read, and read but never

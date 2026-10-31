@@ -245,3 +245,42 @@ Risks noted, not changed:
 | `@description` | ⚠️→✅ It still said "Covers youtube.com, YouTube Music and Shorts", but YT Music has been unmatched since 2.6.64. **Changed** to "Covers youtube.com, including Shorts." (metadata line only; @version untouched). |
 | Flavour `@description` | ⚠️ The flavours inherit "re-themed from the desktop wallpaper by pywal", which is wrong for a fixed palette. Would need `tools/flavours.py` to rewrite the line. Left for the owner. |
 | Userscripts | videotint needs its `@version` bumped (item 9) before publishing. |
+
+## 11. Contrast check (static, all 8 flavours): report only, no palette changes
+
+WCAG 2.x relative-luminance ratios. Alpha tokens are composited over their surface
+(`--yt-muted` = fg @ 0.55, `--yt-line` = hot @ 0.45, `--yt-line-soft` = hot @ 0.20).
+Script: /tmp/night-tools/contrast.py (reads `tools/flavours.py`; not committed).
+
+| pair (need) | mocha | latte | gruv-d | gruv-l | nord | tokyo | dracula | rosé |
+|---|---|---|---|---|---|---|---|---|
+| text/bg (4.5) | 11.34 | 7.06 | 10.75 | 10.22 | 10.84 | 10.59 | 13.36 | 13.39 |
+| text/panel (4.5) | 12.14 | 6.57 | 11.95 | 9.23 | 8.73 | 11.14 | 14.81 | 12.50 |
+| **muted/bg (4.5)** | **4.38** | **2.53** | **4.30** | **2.99** | **4.47** | **4.10** | 5.12 | 4.84 |
+| **muted/panel (4.5)** | 4.51 | **2.47** | 4.57 | **2.88** | **3.88** | **4.20** | 5.46 | 4.71 |
+| hot/bg text (4.5) | 7.79 | **4.34** | 5.48 | 5.82 | 6.24 | 6.79 | 5.90 | 8.43 |
+| hot/panel text (4.5) | 8.34 | **4.04** | 6.09 | 5.25 | 5.03 | 7.14 | 6.55 | 7.88 |
+| bg-on-hot, active chip (4.5) | 7.79 | **4.34** | 5.48 | 5.82 | 6.24 | 6.79 | 5.90 | 8.43 |
+| lime/bg, tier 2 (4.5) | 11.01 | **3.31** | 7.01 | **4.40** | 5.99 | 9.96 | 10.29 | 10.37 |
+| rose/bg, tier 3 + alert badge (4.5) | 8.07 | 4.79 | 5.37 | 5.94 | **4.41** | 7.39 | 5.97 | 10.45 |
+| hover ring hot/bg (3.0) | pass everywhere (≥4.34) |
+| resting border line/bg (3.0) | 1.88–2.73 in every flavour |
+
+Takeaways:
+- **`--yt-muted` is the real problem.** At alpha 0.55 it fails 4.5:1 in 6 of 8 flavours.
+  It is badly short on the light ones (latte 2.5, gruvbox-light 3.0). It colours view
+  counts, dates, channel names and secondary text, so this hits the most text.
+  Minimum alpha that passes on both bg and panel: mocha .57, **latte .84**, gruv-d .57,
+  **gruv-l .74**, nord .63, tokyo .59, dracula .50, rosé .54. Options for the owner:
+  raise the template's 0.55 to ~0.65 (fixes every dark flavour), and/or let flavours.py
+  override the muted alpha per flavour for the two light ones. Not changed: it shifts the
+  whole visual hierarchy, so it's a design call.
+- catppuccin-latte's accent `#1e66f5` sits just under 4.5 (4.0–4.3). It passes as a
+  ring/UI colour (3:1) and as large text, but not as body text.
+- Resting `--yt-line` borders are 1.9–2.7:1 everywhere. That's fine under the "structural
+  chrome quiet" decision: they're decoration, and the interactive state (the full-strength
+  hot ring) passes 3:1 in every flavour.
+- pywal palettes are wallpaper-dependent and can't be checked statically. The same
+  muted-alpha concern applies to them, more so on light wallpapers.
+- Doc nit: `tools/flavours.py` docstring calls rose "tier 2" and lime "tier 3". The
+  template §1 says lime = tier 2 (queue/playlist), rose = tier 3 (comments/sidebar).
