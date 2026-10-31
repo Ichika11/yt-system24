@@ -584,7 +584,7 @@ keyword, unit and function the template uses.
 
 - **0 parser errors**, 0 stray tokens inside declaration blocks, 0 empty values,
   0 `!` fragments inside values.
-- **All 95 standard property names are valid**, with no misspellings. Vendor properties
+- **All 89 non-custom property names are valid**, with no misspellings. Vendor properties
   (`-webkit-mask-*`, `-webkit-text-fill-color`) all have a standard twin or are deliberately
   WebKit-only.
 - **Keywords, units, functions all valid**: units are px/vh/em/lh/s/deg; functions are
@@ -597,3 +597,29 @@ keyword, unit and function the template uses.
   YouTube Music has used). Harmless if one is unused.
 
 Nothing changed.
+
+## 21. Reduced-motion audit: +5 lines (1 media rule), section map refreshed
+
+Listed every `transition` / `animation` in the template and checked whether its duration
+goes through `--s24-motion` / `--s24-slide`, the two tokens the
+`@media (prefers-reduced-motion: reduce)` block (~197) zeroes.
+
+- **All transitions are tokenised.** About 40 use `var(--s24-motion)` and 8 use
+  `var(--s24-slide)` (drawer reflow ~317/348/556/594/645, search-row expander
+  ~2966–2988). Both tokens drop to 0s under reduced motion. None has a literal duration.
+- **One escape: the TUI loader.** `tp-yt-paper-spinner(-lite)::after` runs
+  `animation: s24-blink 0.9s steps(1) infinite` (~1960). The duration is literal, so the
+  `:root` token switch couldn't reach it. Added a scoped
+  `@media (prefers-reduced-motion: reduce) {{ … {{ animation: none; }} }}` right after the rule.
+  It sits next to the spinner instead of in the ~197 block because the spinner rule comes later
+  in source order at equal specificity and would win over it. With `animation: none` the
+  `█` stays visible (opacity defaults to 1), so reduced-motion users still see a steady
+  loader. The blink is ~1.1 Hz, under the 3 Hz flash threshold either way, so this is a comfort
+  fix, not a safety one.
+- Not in scope: YouTube's own animations (spinner layers are already `opacity: 0`;
+  ripples, skeleton shimmer) aren't touched by the theme.
+- **Needs live check (low risk):** with OS "reduce motion" on, a loading spinner should show
+  a steady hot-colour block, not a blinking one.
+
+`build.py --check` OK; tinycss2 pass: 461 rules, 0 parse errors (+1 rule). Ran
+`tools/section-map.py` because §9 onward shifted by +5 lines.

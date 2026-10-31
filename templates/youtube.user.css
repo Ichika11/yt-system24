@@ -38,13 +38,13 @@
    §6     741–960   CONTROLS — buttons, chips, icons, inputs
    §7     961–1228  MENUS, DROPDOWNS, DIALOGS
    §8    1229–1345  GUIDE — mini rail + drawer
-   §9    1346–1962  FEED CARDS — legacy renderers AND the lockup migration
-   §10   1963–2239  WATCH PAGE
-   §11   2240–2574  PLAYER
-   §12   2575–2815  CHANNEL PAGES
-   §13   2816–3586  SECONDARY PAGES — search, shorts, settings, live chat
-   §14   3587–3837  YOUTUBE MUSIC (music.youtube.com)
-   §15   3838–3969  BRANDING — logo swap, drawer filler
+   §9    1346–1967  FEED CARDS — legacy renderers AND the lockup migration
+   §10   1968–2244  WATCH PAGE
+   §11   2245–2579  PLAYER
+   §12   2580–2820  CHANNEL PAGES
+   §13   2821–3591  SECONDARY PAGES — search, shorts, settings, live chat
+   §14   3592–3842  YOUTUBE MUSIC (music.youtube.com)
+   §15   3843–3974  BRANDING — logo swap, drawer filler
    ── end of section map (tools/section-map.py) ── */
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -1958,6 +1958,11 @@ tp-yt-paper-spinner::after, tp-yt-paper-spinner-lite::after {{
   font-family: var(--s24-mono) !important;
   color: var(--yt-hot);
   animation: s24-blink 0.9s steps(1) infinite;
+}}
+/* the blink has a literal duration, so the :root token switch above can't reach
+   it; reduced-motion gets a steady block cursor instead */
+@media (prefers-reduced-motion: reduce) {{
+  tp-yt-paper-spinner::after, tp-yt-paper-spinner-lite::after {{ animation: none; }}
 }}
 
 /* ══════════════════════════════════════════════════════════════════════════
