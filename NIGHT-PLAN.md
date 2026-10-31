@@ -29,7 +29,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        identical or fully-overridden declarations. Merge/remove only provably dead ones.
 - [x] 3. Prune pass B: unify ring/border widths (2px vs 3px stragglers) onto
        `--s24-hair` / `--s24-ring` tokens.
-- [ ] 4. Keyboard `:focus-visible`: re-assert visible focus rings in the bell / mic / volume
+- [x] 4. Keyboard `:focus-visible`: re-assert visible focus rings in the bell / mic / volume
        "nuke zones" and anywhere outline is killed without a :focus-visible replacement.
 - [ ] 5. Lockup audit (static): list every `ytd-video-renderer` / `ytd-rich-item-renderer` /
        `ytd-compact-video-renderer` / `ytd-grid-video-renderer` rule with no

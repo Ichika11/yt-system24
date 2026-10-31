@@ -76,3 +76,46 @@ for a ring or border. No 3px stragglers.
   so this rule is Chromium-only.
 - Left: the `2px` text-shadow/drop-shadow blur radii on the player halo (2232/2235/2336).
   These are blur sizes, not rings.
+
+## 4. Keyboard `:focus-visible`: +33 / -5 lines, all additive selectors
+
+Root cause found: many hover rules were written `HOST:is(:hover, :focus-visible)`. Here
+HOST is a YouTube custom element wrapper (`ytd-notification-topbar-button-renderer`,
+`yt-icon-button`, `ytd-mini-guide-entry-renderer`, `ytd-guide-entry-renderer`, the
+chip-bar arrow wrappers). The wrapper is never the focused element. Its inner
+`button#button` / `a#endpoint` is. So the `:focus-visible` half never matches, and §6
+also hides YouTube's own `[class*="FocusRing"]`. Result: keyboard focus was invisible on
+those controls. The fix follows the pattern the lockups already use
+(`yt-lockup-view-model:is(:hover, :has(:focus-visible))`). It adds a twin selector next
+to each existing one, so hover behaviour is untouched and the focus state reuses the
+same box (no second outline, per the NOTE in §6).
+
+Added:
+- Bell / mic: `… button#button:focus-visible` added to the existing border-colour rule.
+- Icon-button glyphs: `yt-icon-button:has(:focus-visible) :is(yt-icon, svg)` → accent.
+- Chip-bar arrows: `:has(:focus-visible)` twins on the ring rule and the glyph rule.
+- Rail (`ytd-mini-guide-entry-renderer`) and drawer (`ytd-guide-entry-renderer`):
+  `:has(:focus-visible)` twins on the ring and icon-colour rules.
+- Hamburger: `#guide-button:has(:focus-visible)`.
+- Player controls had NO keyboard state at all, only `:hover`. Added a rule mirroring the
+  hover ring: `.ytp-chrome-controls button:focus-visible`, `a.ytp-button:focus-visible`,
+  `.ytp-volume-area:has(:focus-visible)`. It is placed ABOVE the "inner layers never nest
+  a second box" volume nuke block, on purpose. Both are specificity (1,2,1), so the nuke
+  block still wins for buttons inside `.ytp-volume-area`. The mute button stays boxless
+  and the ring lands on the whole volume area: one box. Commented in place.
+
+Validated: build.py --check OK, and with tinycss2 on the path (installed to
+/tmp/night-tools/py, not system-wide): 460 rules, 0 parse errors.
+
+Needs live check (Tab through the page in Firefox):
+- Each control above shows exactly ONE ring/recolour on Tab, and nothing on mouse click.
+- Player: YouTube may draw its own keyboard-focus style on `.ytp-button` (the
+  `ytp-probably-keyboard-focus` player class). If it does, there may now be two rings.
+- Drawer: `ytd-guide-entry-renderer[active]:not(:hover)` (0,2,1) beats the new
+  `:has(:focus-visible)` twin (0,1,2). The ACTIVE entry still shows no keyboard ring.
+  The old `:focus-visible` branch had the same issue. Left alone.
+- Still without a keyboard state (left as-is, need DOM confirmation of which node takes
+  focus): menu rows (`ytd-menu-service-item-renderer`, `ytd-compact-link-renderer`;
+  wrappers whose inner `tp-yt-paper-item` likely takes focus), chips
+  (`yt-chip-cloud-chip-renderer`), history-page action buttons (~3238/3306), search
+  expand/collapse buttons (~3036).

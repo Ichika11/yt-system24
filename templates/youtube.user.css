@@ -448,7 +448,10 @@ ytd-feed-filter-chip-bar-renderer
 ytd-feed-filter-chip-bar-renderer
   :is(#left-arrow-button, #right-arrow-button):hover,
 ytd-feed-filter-chip-bar-renderer
-  :is(#left-arrow-button, #right-arrow-button):focus-visible {{
+  :is(#left-arrow-button, #right-arrow-button):focus-visible,
+/* keyboard: the inner #button is the focused element, not the wrapper */
+ytd-feed-filter-chip-bar-renderer
+  :is(#left-arrow-button, #right-arrow-button):has(:focus-visible) {{
   background: transparent !important;
   border-color: var(--yt-hot) !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
@@ -456,6 +459,9 @@ ytd-feed-filter-chip-bar-renderer
 }}
 ytd-feed-filter-chip-bar-renderer
   :is(#left-arrow-button, #right-arrow-button):is(:hover, :focus-visible)
+  :is(yt-icon, svg),
+ytd-feed-filter-chip-bar-renderer
+  :is(#left-arrow-button, #right-arrow-button):has(:focus-visible)
   :is(yt-icon, svg) {{
   color: var(--yt-hot) !important;
   fill:  var(--yt-hot) !important;
@@ -803,6 +809,7 @@ ytd-masthead yt-icon-button:is(:hover, :focus-visible) yt-icon,
 ytd-masthead button:is(:hover, :focus-visible) yt-icon,
 ytd-masthead button:is(:hover, :focus-visible) svg,
 ytd-menu-renderer yt-icon-button:is(:hover, :focus-visible) yt-icon,
+yt-icon-button:has(:focus-visible) :is(yt-icon, svg),  /* keyboard: inner #button is focused */
 ytd-masthead .yt-spec-button-shape-next:is(:hover, :focus-visible) yt-icon,
 ytd-masthead .yt-spec-button-shape-next:is(:hover, :focus-visible) yt-icon-shape,
 ytd-masthead .yt-spec-button-shape-next:is(:hover, :focus-visible) svg,
@@ -894,7 +901,12 @@ ytd-notification-topbar-button-renderer button#button,
 }}
 ytd-notification-topbar-button-renderer:is(:hover, :focus-visible) button#button,
 #voice-search-button:is(:hover, :focus-visible) button#button,
-.ytSearchboxComponentVoiceSearchButton:is(:hover, :focus-visible) {{
+.ytSearchboxComponentVoiceSearchButton:is(:hover, :focus-visible),
+/* keyboard focus: the host is never the focused element, the inner button is,
+   so the host :focus-visible above cannot match on its own. Same box, recoloured;
+   nothing is added on top of it. */
+ytd-notification-topbar-button-renderer button#button:focus-visible,
+#voice-search-button button#button:focus-visible {{
   border-color: var(--yt-hot) !important;
   color: var(--yt-hot) !important;
 }}
@@ -1201,6 +1213,7 @@ ytd-mini-guide-entry-renderer {{
   transition: outline-color var(--s24-motion) !important;
 }}
 ytd-mini-guide-entry-renderer:is(:hover, :focus-visible),
+ytd-mini-guide-entry-renderer:has(:focus-visible),  /* keyboard: inner a#endpoint */
 ytd-mini-guide-entry-renderer[active] {{
   background: transparent !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
@@ -1221,15 +1234,18 @@ ytd-mini-guide-entry-renderer:hover * {{
   background-image: none !important;
 }}
 ytd-mini-guide-entry-renderer:is(:hover, :focus-visible) :is(yt-icon, .title),
+ytd-mini-guide-entry-renderer:has(:focus-visible) :is(yt-icon, .title),
 ytd-mini-guide-entry-renderer[active] yt-icon,
-ytd-guide-entry-renderer:is(:hover, :focus-visible) yt-icon {{
+ytd-guide-entry-renderer:is(:hover, :focus-visible) yt-icon,
+ytd-guide-entry-renderer:has(:focus-visible) yt-icon {{
   color: var(--yt-hot) !important;
 }}
 
 /* hamburger */
 #guide-button:is(:hover, :focus-visible),
 ytd-masthead #guide-button:is(:hover, :focus-visible),
-#guide-button yt-icon-button:is(:hover, :focus-visible) {{
+#guide-button yt-icon-button:is(:hover, :focus-visible),
+#guide-button:has(:focus-visible) {{
   background: transparent !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -1293,7 +1309,8 @@ ytd-guide-entry-renderer[active]:not(:hover) :is(tp-yt-paper-item, a#endpoint) {
   outline: 0 !important;
   background: transparent !important;
 }}
-ytd-guide-section-renderer ytd-guide-entry-renderer:is(:hover, :focus-visible) {{
+ytd-guide-section-renderer ytd-guide-entry-renderer:is(:hover, :focus-visible),
+ytd-guide-section-renderer ytd-guide-entry-renderer:has(:focus-visible) {{
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
   background: transparent !important;
@@ -2280,6 +2297,17 @@ ytd-miniplayer, ytd-miniplayer #container {{
 :is(#movie_player, #shorts-player, #c4-player) .ytp-volume-area:hover,
 :is(#movie_player, #shorts-player, #c4-player) .ytp-time-wrapper:hover,
 :is(#movie_player, #shorts-player, #c4-player) .ytp-time-wrapper-delhi:hover {{
+  outline: var(--s24-ring) solid var(--yt-hot) !important;
+  outline-offset: calc(var(--s24-ring) * -1) !important;
+  background: transparent !important;
+}}
+/* keyboard focus: the same ring as hover. Must stay ABOVE the "inner layers"
+   block below: at equal specificity that block wins for the buttons inside
+   .ytp-volume-area, so the mute button stays boxless and the ring lands on
+   the whole volume area instead (one box, not two). */
+:is(#movie_player, #shorts-player, #c4-player) .ytp-chrome-controls button:focus-visible,
+:is(#movie_player, #shorts-player, #c4-player) .ytp-chrome-controls a.ytp-button:focus-visible,
+:is(#movie_player, #shorts-player, #c4-player) .ytp-volume-area:has(:focus-visible) {{
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
   background: transparent !important;
