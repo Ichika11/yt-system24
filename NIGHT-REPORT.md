@@ -572,3 +572,28 @@ selector-poisoning audits came back clean. New owner calls: whether to keep the
 `::-webkit-scrollbar` block (dead on Firefox and on Chromium ≥121 because
 `scrollbar-color` is set), and the stale specificity numbers in the player comment at ~2252.
 No new live checks.
+
+## Run 4 (2026-11-01, ~05:00): items 20–22 added and done
+
+All 19 items were already ticked, so three new static items went on the end of the backlog.
+
+## 20. Property/value lint: clean, no changes
+
+Ran tinycss2 over all rules (including `@media` bodies) and listed every property name,
+keyword, unit and function the template uses.
+
+- **0 parser errors**, 0 stray tokens inside declaration blocks, 0 empty values,
+  0 `!` fragments inside values.
+- **All 95 standard property names are valid**, with no misspellings. Vendor properties
+  (`-webkit-mask-*`, `-webkit-text-fill-color`) all have a standard twin or are deliberately
+  WebKit-only.
+- **Keywords, units, functions all valid**: units are px/vh/em/lh/s/deg; functions are
+  `var calc color-mix linear-gradient url steps drop-shadow saturate translateX/Y`.
+  The only unitless numbers outside unitless properties are `grid-column: 1 / -1` (~2647, ~2658),
+  which is correct.
+- `animation: s24-blink` (~1960) has its `@keyframes` (~1942).
+- Noted, not changed: §YT Music sets both `--ytmusic-color-grey4` and
+  `--ytmusic-color-grey-4` (~3606/3608). This looks deliberate (covers both spellings
+  YouTube Music has used). Harmless if one is unused.
+
+Nothing changed.
