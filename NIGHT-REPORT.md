@@ -477,3 +477,12 @@ previews, sticky columns).
   JS-positioned.
 
 Nothing changed.
+
+### Run 2 summary
+
+Items 14–16 are done (3 commits). The only template change is item 15: 7 rules get a
+`:has(:focus-visible)` keyboard twin (icon-button glyph fill, ⋮-menu rows, account-menu
+rows, YT Music player-bar buttons), plus a section-map refresh. Everything else is
+report-only. New live checks: `[class*="ReelMetapanelViewModel"]` and
+`[class*="ArrowContainer"]` class prefixes, whether chip and channel-tab hosts take focus,
+and Tab through the ⋮/avatar menus.
