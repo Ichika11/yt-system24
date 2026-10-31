@@ -630,17 +630,17 @@ There are 19 `z-index` declarations. Line numbers are post-item-21.
 
 | z | where | selector (short) | position |
 |---|---|---|---|
-| 3001 | ~3909 | `ytd-app:has(tp-yt-app-drawer[opened])::before` (drawer art, `pointer-events:none`) | fixed |
+| 3001 | ~3904 | `ytd-app:has(tp-yt-app-drawer[opened])::before` (drawer art, `pointer-events:none`) | fixed |
 | 3000 | ~1288 | `tp-yt-app-drawer` (z-index only, by design: position breaks its slide) | YT's |
 | 2400 | ~502 | `ytd-mini-guide-renderer` rail | YT's (fixed) |
 | 2360 | ~520 | `ytd-popup-container` | YT's |
 | 2350 | ~519 | `ytd-app #masthead-container` (search suggestions live inside) | YT's (fixed) |
 | 2310 | ~644 | `[ panel ]` labels, `ytd-browse/ytd-watch-flexy::before` | fixed |
 | 2300 | ~347 | chip-bar box `#chips-wrapper` | fixed |
-| 61 | ~1587, ~3075, ~3084 | lockup metadata strip; search-row `#menu`; search expander buttons | relative / absolute |
-| 60 | ~1419, 1489, 1501, 1524, 3158, 3532 | card / row ring `::after` overlays (rich-item, lockup ×2, grid family, search/browse rows, playlist rows) | absolute |
-| 5 | ~3126 | search `#secondary` | absolute |
-| 1 | ~1063, ~3953 | sidebar link hover/focus; watch action-bar button hover/focus | relative |
+| 61 | ~1587, ~3070, ~3079 | lockup metadata strip; search-row `#menu`; search expander buttons | relative / absolute |
+| 60 | ~1419, 1489, 1501, 1524, 3153, 3527 | card / row ring `::after` overlays (rich-item, lockup ×2, grid family, search/browse rows, playlist rows) | absolute |
+| 5 | ~3121 | search `#secondary` | absolute |
+| 1 | ~1063, ~3948 | sidebar link hover/focus; watch action-bar button hover/focus | relative |
 
 Findings:
 
