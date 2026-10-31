@@ -185,3 +185,14 @@ Deliberately NOT added:
   to §10 WATCH PAGE and §11 PLAYER. Not moved tonight: moving them changes cascade
   order against everything between, so it needs a live check. Suggest relocating them
   after a live comparison.
+
+## 8. Docs: DEVELOPING.md updated (README unchanged)
+
+- Build block: added `python3 tools/section-map.py`.
+- Debugging traps: added "`:focus-visible` on a wrapper never matches" (item 4).
+- Known open: added keyboard-focus coverage gaps, the light-palette static-overlay
+  tokens, search rows with no lockup arm, and the misplaced 2.6.71 blocks.
+- README has no "Known open" section; it points at docs/. Left alone.
+
+Note: line numbers quoted in items 1–6 of this report are from BEFORE the 21-line
+section map was inserted (item 7). Add ~21 to find them in the current file.

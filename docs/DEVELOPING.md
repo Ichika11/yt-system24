@@ -32,6 +32,7 @@ python3 tools/build.py           # validate + write dist/
 python3 tools/build.py --check   # validate only, write nothing
 python3 tools/flavours.py        # regenerate dist/flavours/
 python3 tools/preview.py         # regenerate assets/ (needs rsvg-convert)
+python3 tools/section-map.py     # refresh the § line-range map at the top of the template
 ```
 
 `build.py` checks brace balance, renders through `.format()`, parses the result
@@ -155,12 +156,29 @@ Traps this theme has already fallen into:
   frame, and no stylesheet can revoke it.
 - **Attribute matching is case-sensitive.** `[class*="ShortsLockupViewModel"]`
   matched nothing for months; the real class starts lowercase.
+- **`:focus-visible` on a wrapper never matches.** `ytd-*-renderer` and
+  `yt-icon-button` hosts are not what takes focus — their inner `button#button`
+  or `a#endpoint` is. Write the keyboard state as `HOST:has(:focus-visible)` (or
+  target the inner button), next to the `:hover` selector, not inside it.
 
 ## Known open
 
 - Notification bell paints a dark box on light palettes; both obvious elements
   compute transparent backgrounds, so the source is still unidentified.
 - The exhaustive dead-selector sweep was only run on the home feed.
+- **Keyboard focus is only partly covered.** Masthead, bell/mic, chip arrows,
+  rail, drawer and player controls now ring on `:focus-visible`; menu rows,
+  chips, the history-page actions and search expand/collapse still rely on
+  states that may never match. The active drawer entry shows no keyboard ring.
+  Untested by Tab-through.
+- **Light palettes:** `--yt-spec-static-overlay-text-*` are repointed to
+  `--yt-text`/`--yt-muted`, which go dark on a light palette over the black
+  scrim. Unconfirmed whether any surface still consumes them.
+- **Search rows have no lockup arm.** If YouTube moves search results to
+  `yt-lockup-view-model`, they fall back to the generic card and lose the
+  fixed-thumbnail row layout.
+- Two 2.6.71 blocks (`watch-actions-bar`, `player-popups-sharp`) sit at the end
+  of §15 BRANDING rather than in §10/§11.
 - Chromium and Windows are untested — everything here was measured in Firefox
   on Linux.
 - **YouTube Music is unfinished and unmatched.** `music.youtube.com` was
