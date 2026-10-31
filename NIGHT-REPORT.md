@@ -623,3 +623,51 @@ goes through `--s24-motion` / `--s24-slide`, the two tokens the
 
 `build.py --check` OK; tinycss2 pass: 461 rules, 0 parse errors (+1 rule). Ran
 `tools/section-map.py` because §9 onward shifted by +5 lines.
+
+## 22. z-index inventory: report only, no changes
+
+There are 19 `z-index` declarations. Line numbers are post-item-21.
+
+| z | where | selector (short) | position |
+|---|---|---|---|
+| 3001 | ~3909 | `ytd-app:has(tp-yt-app-drawer[opened])::before` (drawer art, `pointer-events:none`) | fixed |
+| 3000 | ~1288 | `tp-yt-app-drawer` (z-index only, by design: position breaks its slide) | YT's |
+| 2400 | ~502 | `ytd-mini-guide-renderer` rail | YT's (fixed) |
+| 2360 | ~520 | `ytd-popup-container` | YT's |
+| 2350 | ~519 | `ytd-app #masthead-container` (search suggestions live inside) | YT's (fixed) |
+| 2310 | ~644 | `[ panel ]` labels, `ytd-browse/ytd-watch-flexy::before` | fixed |
+| 2300 | ~347 | chip-bar box `#chips-wrapper` | fixed |
+| 61 | ~1587, ~3075, ~3084 | lockup metadata strip; search-row `#menu`; search expander buttons | relative / absolute |
+| 60 | ~1419, 1489, 1501, 1524, 3158, 3532 | card / row ring `::after` overlays (rich-item, lockup ×2, grid family, search/browse rows, playlist rows) | absolute |
+| 5 | ~3126 | search `#secondary` | absolute |
+| 1 | ~1063, ~3953 | sidebar link hover/focus; watch action-bar button hover/focus | relative |
+
+Findings:
+
+- **The chrome band is ordered and documented.** Chip box 2300 < panel labels 2310 <
+  masthead 2350 < popups 2360 < rail 2400 < drawer 3000 < drawer art 3001. That matches
+  the stacking comment at ~517 and the drawer comment at ~1282. There are no ties in this
+  band, and every element in it is fixed-positioned, so each one makes its own stacking
+  context at root level.
+- **The 60/61 ties are deliberate and non-overlapping.** All the 60s are ring overlays on
+  sibling cards (no two rings overlap). 61 is the "lift above the ring" layer for the
+  metadata strip and search-row controls, which keeps them clickable over the ring. The
+  ring-vs-video-preview problem (~1836) is a stacking-*context* issue, not a value issue,
+  and the existing comment already explains it.
+- The 1s are local lifts inside a `position: relative` parent. They can't escape.
+- **Needs live check (low risk):** the popup layer (2360) sits *under* the rail (2400) on
+  purpose. A `⋮` menu or tooltip anchored to a card in the leftmost column, if it opens
+  leftwards, could slide under the 73px rail. The same goes for dialogs (they live in
+  `ytd-popup-container`) while the guide drawer (3000) is open. Neither case was reported,
+  so nothing changed.
+- Inconsistency, not changed: 2310 (labels) and 3001 (drawer art) are the only band values
+  without `!important`. Both sit on theme-owned pseudo-elements that YouTube never styles,
+  so the missing `!important` is harmless.
+
+### Run 4 summary
+
+Items 20–22 are done (3 commits). The only template change is a 5-line
+`prefers-reduced-motion` rule that stops the TUI loader's blink (plus a section-map
+refresh). The property/value lint came back clean. The z-index layering is coherent and
+documented. New live checks (both low risk): the steady loader under OS reduce-motion,
+and whether leftmost-column card menus can slide under the rail.

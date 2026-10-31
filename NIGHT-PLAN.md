@@ -71,5 +71,5 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 - [x] 21. Reduced-motion audit: every `transition` / `animation` whose duration doesn't go
        through `--s24-motion` / `--s24-slide` (so the `prefers-reduced-motion` block can't
        reach it). Route through the media block where trivially safe; list the rest.
-- [ ] 22. z-index inventory: table of every `z-index` with its selector and stacking
+- [x] 22. z-index inventory: table of every `z-index` with its selector and stacking
        context; flag ties between overlapping layers. Report only.
