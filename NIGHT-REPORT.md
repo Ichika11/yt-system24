@@ -27,3 +27,35 @@ Needs live check (light palette, e.g. catppuccin-latte / gruvbox-light):
 - `--yt-hover-fill` is defined (line 84) but never consumed anywhere in the template.
   It is in the hand-edit token block, so it might be meant as a public knob. Left in
   place. Owner to decide: wire it up or drop it.
+
+## 2. Prune pass A (duplicates / overridden): no CSS changes
+
+Method: a throwaway parser (/tmp/night-tools/dupes.py, not committed). It handles `{{ }}`,
+strips comments and blanks data-URI strings. It parsed 470 rules, then split every
+selector list into single selectors and checked each (context, selector, property) for a
+later same-context declaration of equal or higher importance. Same selector means same
+specificity, so the later one always wins.
+
+- Exact duplicate rules (same selector list + same declarations): **0**.
+- Rules where every (selector, property) is overridden later: **0**. Nothing is provably dead.
+- The same property twice inside one block: **0**.
+- 7 rules have partly shadowed pairs. All are intentional or not safe to touch:
+  - 227 → 469 / 1194 / 1242: guide/drawer `background`. 469 repeats the same value for
+    `ytd-mini-guide-renderer`, and the others re-set `transparent` deliberately. Harmless.
+  - 546 → 551: chip-bar `margin-left` set in a shared list, then zeroed for
+    `#chips-wrapper` only. A generic-then-specific pattern; intentional.
+  - 597 → 632: watch-page label `top`/`left`. Commented override ("margin-boxed, not
+    inset-boxed"). Intentional.
+  - 1030 → 1113: `ytd-multi-page-menu-section-renderer { border: 0 }` set twice, same
+    value. Redundant but harmless. Removing it means splitting a selector list, which isn't
+    worth it.
+  - 2312 → 2361: `.ytp-volume-slider-handle` gets `background: var(--yt-hot)`, then
+    `background-color: transparent` + a gradient image. The colour is dead, but the
+    `background` SHORTHAND also resets repeat/size/position to their initial values, and
+    the gradient stripe may rely on that. **Needs live check** before dropping the handle
+    from the progress-bar list.
+  - 3118 → 3130: `ytd-shorts` transparent, then `--yt-bg`. Intentional.
+  - 3635 → 3663: §14 YT Music, inert.
+
+Not covered: overrides across different selector strings that match the same element
+(e.g. `ytd-foo` vs `ytd-app ytd-foo`). Telling those apart needs a live DOM.

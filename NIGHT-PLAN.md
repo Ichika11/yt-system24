@@ -25,7 +25,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        dark-only scrims/overlays, `filter: invert()` / `mix-blend-mode` hacks, and
        `--yt-on-accent` / `--yt-hover-fill` derivations that assume a dark bg. Replace with
        tokens where safe; list the rest.
-- [ ] 2. Prune pass A: exact-duplicate rules and selectors declared more than once with
+- [x] 2. Prune pass A: exact-duplicate rules and selectors declared more than once with
        identical or fully-overridden declarations. Merge/remove only provably dead ones.
 - [ ] 3. Prune pass B: unify ring/border widths (2px vs 3px stragglers) onto
        `--s24-hair` / `--s24-ring` tokens.
