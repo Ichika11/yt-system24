@@ -508,3 +508,28 @@ looked for the same property declared twice in one block.
   positive: the `border` shorthand doesn't reset `border-radius`. So no dead longhands.
 
 Nothing changed.
+
+## 18. Selector-list poisoning: clean, no changes
+
+Listed every pseudo-class and pseudo-element used across all 463 rules (`:is` ×354,
+`:hover` ×158, `:focus-visible` ×120, `:has` ×56, `:not`, `::before/::after`,
+`:focus-within`, `:root`, `::placeholder`, `::selection`, `:first-of-type`, `:focus`,
+`:active`, and `::-webkit-scrollbar*`).
+
+- **Vendor pseudos are isolated.** The five `::-webkit-scrollbar*` selectors (~278–283)
+  are each their own one-selector rule, so Firefox drops just those, never a mixed list.
+  The Firefox path is `* {{ scrollbar-color; scrollbar-width }}` on the next line.
+  *Chromium note (untested platform):* since Chrome 121, setting `scrollbar-color` /
+  `scrollbar-width` makes Chrome ignore `::-webkit-scrollbar` styling. So on Chromium the
+  10px webkit rules are dead and the thin standard scrollbar wins. That's consistent with
+  Firefox, so it's harmless, but the webkit block is effectively dead code everywhere.
+  **Owner call** whether to keep it (it still helps on Chromium <121).
+- No `:host`, `::part`, `::slotted`, `>>>`/`/deep/`, or `::-moz-*` anywhere.
+- No `:has()` nested in `:has()` (invalid), no pseudo-element inside `:has/:is/:where/:not`
+  (matches nothing), no pseudo-element followed by a further compound.
+- Syntax lint: no empty `()`, doubled/trailing commas, or doubled combinators. All
+  attribute selectors are well-formed.
+- `:has()` appears in comma lists. In browsers without `:has` (Firefox < 121, e.g. old
+  ESR 115) those whole lists would drop. Current ESRs (128/140) support it, so no action.
+
+Nothing changed.
