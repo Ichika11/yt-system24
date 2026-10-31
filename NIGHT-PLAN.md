@@ -55,5 +55,5 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 - [x] 15. Wrapper `:focus-visible` audit: `ytd-*-renderer:focus-visible`,
        `yt-icon-button:focus-visible` etc. that can never match (host never takes focus).
        Rewrite as `HOST:has(:focus-visible)` where the intent is unambiguous; list the rest.
-- [ ] 16. `position … !important` audit: list every `position` declared `!important` on an
+- [x] 16. `position … !important` audit: list every `position` declared `!important` on an
        element YouTube may move at runtime (Debugging trap). Report only.

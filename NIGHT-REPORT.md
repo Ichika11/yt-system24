@@ -449,3 +449,31 @@ Section map refreshed. build.py --check + tinycss2: 460 rules, 0 errors.
 
 Needs live check: Tab/arrow through a ⋮ menu and the avatar menu. Exactly one ring per
 row, with the label and icon hot.
+
+## 16. `position … !important` audit: report only
+
+28 `position` declarations carry `!important` (8 relative, 12 absolute, 2 fixed,
+8 static, minus pseudo-elements). Each was checked against the Debugging trap: never
+`!important` a `position` on anything YouTube moves at runtime (drag-and-drop, hover
+previews, sticky columns).
+
+- **Drag-and-drop targets: clean.** `ytd-playlist-video-renderer` (playlist reorder)
+  only gets `position` on its `::after` ring (~3518). `ytd-playlist-panel-video-renderer`
+  (queue drag) has none. Inline drag transforms are unaffected.
+- **Hover previews: clean.** Nothing touches `ytd-video-preview` / the inline player.
+- **Ring overlays** (~1415, 1485, 1497, 1520, 3144, 3518): absolute `::after` on
+  positioned cards. This is the documented "card ring is an overlay" design.
+- **Deliberate, documented un-pinning** (each has a MEASURED/explanatory comment): panel
+  grammar `fixed` (~540) and its theater/single-column stand-down `static` (~607, 698,
+  718), chip bar pinned `fixed` (~331), tabbed channel header `static` + `transform:
+  none` against YouTube's JS parallax (~2587), history `#secondary` put back in flow
+  (~3404), search `#secondary` / `#menu` / expand chevrons `absolute` (~3059–3111).
+- **Worth a look live:** `ytd-tabbed-page-header tp-yt-app-header` (~2587) is the only
+  element where YouTube is *known* to write inline `left/right/transform` on scroll, and
+  the theme overrides all of them with `!important`. That's intended (it scrolls inside the
+  panel), but if the channel header ever jitters or vanishes on scroll, start here.
+- Hover-only `relative` (`ytd-compact-link-renderer` ~1062, `ytd-watch-metadata #actions
+  button` ~3942) creates a stacking context only while hovered. That's harmless; neither is
+  JS-positioned.
+
+Nothing changed.
