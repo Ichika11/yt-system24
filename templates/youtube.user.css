@@ -35,16 +35,16 @@
    §3     297–521   LAYOUT SHELL — masthead, chip bar, mini-guide rail
    §4     522–670   PANELS — the box grammar
    §5     671–740   RESPONSIVE
-   §6     741–959   CONTROLS — buttons, chips, icons, inputs
-   §7     960–1227  MENUS, DROPDOWNS, DIALOGS
-   §8    1228–1344  GUIDE — mini rail + drawer
-   §9    1345–1961  FEED CARDS — legacy renderers AND the lockup migration
-   §10   1962–2238  WATCH PAGE
-   §11   2239–2573  PLAYER
-   §12   2574–2814  CHANNEL PAGES
-   §13   2815–3585  SECONDARY PAGES — search, shorts, settings, live chat
-   §14   3586–3836  YOUTUBE MUSIC (music.youtube.com)
-   §15   3837–3968  BRANDING — logo swap, drawer filler
+   §6     741–960   CONTROLS — buttons, chips, icons, inputs
+   §7     961–1228  MENUS, DROPDOWNS, DIALOGS
+   §8    1229–1345  GUIDE — mini rail + drawer
+   §9    1346–1962  FEED CARDS — legacy renderers AND the lockup migration
+   §10   1963–2239  WATCH PAGE
+   §11   2240–2574  PLAYER
+   §12   2575–2815  CHANNEL PAGES
+   §13   2816–3586  SECONDARY PAGES — search, shorts, settings, live chat
+   §14   3587–3837  YOUTUBE MUSIC (music.youtube.com)
+   §15   3838–3969  BRANDING — logo swap, drawer filler
    ── end of section map (tools/section-map.py) ── */
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -842,6 +842,7 @@ ytd-masthead :is(a, button)[class*="ytSpecButtonShapeNext"]:is(:hover, :focus-vi
   fill:  var(--yt-hot) !important;
 }}
 yt-icon-button:is(:hover, :focus-visible) svg *,
+yt-icon-button:has(:focus-visible) svg *,  /* keyboard twin of the glyph rule above */
 ytd-masthead button:is(:hover, :focus-visible) svg * {{ fill: currentColor !important; }}
 /* the grey hover disc on bell/create is drawn on ::before/::after */
 ytd-masthead .yt-spec-button-shape-next::before,
@@ -997,8 +998,8 @@ tp-yt-paper-item,
   color: var(--yt-text) !important;
   transition: color var(--s24-motion) !important;
 }}
-ytd-menu-service-item-renderer:is(:hover, :focus-visible),
-ytd-menu-navigation-item-renderer:is(:hover, :focus-visible),
+ytd-menu-service-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)),
+ytd-menu-navigation-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)),
 ytd-menu-popup-renderer tp-yt-paper-item:is(:hover, :focus-visible),
 tp-yt-paper-listbox > tp-yt-paper-item:is(:hover, :focus-visible) {{
   background: transparent !important;
@@ -1006,8 +1007,8 @@ tp-yt-paper-listbox > tp-yt-paper-item:is(:hover, :focus-visible) {{
   outline-offset: calc(var(--s24-ring) * -1) !important;
 }}
 /* the row wrapper wears the ring; its inner paper-item must not draw a second */
-ytd-menu-service-item-renderer:is(:hover, :focus-visible) tp-yt-paper-item,
-ytd-menu-navigation-item-renderer:is(:hover, :focus-visible) tp-yt-paper-item {{
+ytd-menu-service-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)) tp-yt-paper-item,
+ytd-menu-navigation-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)) tp-yt-paper-item {{
   outline: none !important;
   background: transparent !important;
 }}
@@ -1034,8 +1035,8 @@ tp-yt-paper-listbox#items.ytd-menu-popup-renderer {{
   outline: 0 !important;
   background: transparent !important;
 }}
-ytd-menu-service-item-renderer:is(:hover, :focus-visible) :is(tp-yt-paper-item, yt-formatted-string, yt-icon),
-ytd-menu-navigation-item-renderer:is(:hover, :focus-visible) :is(tp-yt-paper-item, yt-formatted-string, yt-icon),
+ytd-menu-service-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)) :is(tp-yt-paper-item, yt-formatted-string, yt-icon),
+ytd-menu-navigation-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)) :is(tp-yt-paper-item, yt-formatted-string, yt-icon),
 [class*="ytListItemViewModel"]:is(:hover, :focus-visible) :is(span, yt-icon, svg) {{
   color: var(--yt-hot) !important;
 }}
@@ -1054,14 +1055,14 @@ ytd-compact-link-renderer {{
   margin: 0 !important;
   transition: outline-color var(--s24-motion) !important;
 }}
-ytd-compact-link-renderer:is(:hover, :focus-visible) {{
+ytd-compact-link-renderer:is(:hover, :focus-visible, :has(:focus-visible)) {{
   background: transparent !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
   position: relative !important;
   z-index: 1 !important;          /* ring sits above the next row's border */
 }}
-ytd-compact-link-renderer:is(:hover, :focus-visible) :is(yt-formatted-string, yt-icon, .title) {{
+ytd-compact-link-renderer:is(:hover, :focus-visible, :has(:focus-visible)) :is(yt-formatted-string, yt-icon, .title) {{
   color: var(--yt-hot) !important;
 }}
 ytd-multi-page-menu-section-renderer,
@@ -3792,7 +3793,7 @@ ytmusic-player-bar yt-icon-button {{
   background: transparent !important;
 }}
 ytmusic-player-bar tp-yt-paper-icon-button:is(:hover, :focus-visible),
-ytmusic-player-bar yt-icon-button:is(:hover, :focus-visible) {{
+ytmusic-player-bar yt-icon-button:is(:hover, :focus-visible, :has(:focus-visible)) {{
   color: var(--yt-hot) !important;
   background: transparent !important;
 }}

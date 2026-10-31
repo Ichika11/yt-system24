@@ -406,3 +406,46 @@ at ~3184, `[class~="shortsLockupViewModelHost"]` at ~1517).
   to prefix/case drift.
 
 Nothing changed. Every possible fix depends on a live DOM class dump.
+
+## 15. Wrapper `:focus-visible` audit: +7 keyboard twins, report for the rest
+
+Listed every `:focus-visible` not written as `:has(:focus-visible)` (≈80 lines) and kept
+the ones on a host element that never takes focus itself (DEVELOPING.md › Debugging:
+"`:focus-visible` on a wrapper never matches"). A twin was added only where the host has
+exactly one focusable child, so `:has()` can't light up for some other control. It uses the
+file's existing form, `:is(:hover, :focus-visible, :has(:focus-visible))`. Specificity
+doesn't change (`:has(:focus-visible)` is 0,1,0, the same as `:hover`), and the dead
+`:focus-visible` branch was kept, so these rules can only match more often.
+
+- `yt-icon-button:has(:focus-visible) svg *`: glyph `fill: currentColor` twin. The colour
+  twin at ~833 already existed, but paths with their own `fill` stayed un-recoloured on
+  keyboard focus.
+- `ytd-menu-service-item-renderer` / `ytd-menu-navigation-item-renderer`: row ring,
+  the "inner paper-item must not draw a second ring" reset, and the hot text/icon rule
+  (3 rules). Before this, keyboard focus drew the ring on the inner `tp-yt-paper-item`
+  (via the `ytd-menu-popup-renderer tp-yt-paper-item` branch) but left the label and
+  icon un-recoloured. Now it matches hover exactly.
+- `ytd-compact-link-renderer` (account/overflow menu rows): ring + hot text (2 rules).
+  The inner `a#endpoint` is what takes focus.
+- `ytmusic-player-bar yt-icon-button`: hot glyph.
+
+Section map refreshed. build.py --check + tinycss2: 460 rules, 0 errors.
+
+**Left as is:**
+- `yt-icon-button:is(:hover, :focus-visible)` (~819) and its masthead variants only
+  zero background/outline. Those are resets, so a keyboard twin would add nothing.
+- `ytd-menu-renderer … :is([class*="Menu"], ytd-menu-renderer, …):is(:hover,
+  :focus-visible)` (~1744): `ytd-menu-renderer` holds several buttons (the watch-page
+  like/share row), so `:has()` would be ambiguous.
+- History feed-actions `:is(ytd-search-box-renderer, ytd-button-renderer,
+  ytd-compact-link-renderer)` (~3390): a twin on the search box would ring it whenever the
+  input has focus (text inputs always match `:focus-visible`), which conflicts with the
+  settled "search box gets NO ring" decision. Splitting out the two button hosts is easy
+  but was skipped to keep the selector in one piece. **Owner call.**
+- `yt-chip-cloud-chip-renderer:is(:hover, :focus-visible)` (~780) and
+  `yt-tab-shape:is(:hover, :focus-visible)` (~2704): unsure whether the host carries
+  `tabindex` (older chips did). **Needs live check**: Tab onto a chip and a channel tab,
+  then `document.activeElement.tagName`.
+
+Needs live check: Tab/arrow through a ⋮ menu and the avatar menu. Exactly one ring per
+row, with the label and icon hot.

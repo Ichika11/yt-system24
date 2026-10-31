@@ -52,7 +52,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 - [x] 14. Case-sensitivity audit: `[class*=…]` / `[class^=…]` attribute selectors whose
        camelCase YouTube class name is written with a capital first letter (the
        `ShortsLockupViewModel` trap in DEVELOPING.md › Debugging). Fix provable ones.
-- [ ] 15. Wrapper `:focus-visible` audit: `ytd-*-renderer:focus-visible`,
+- [x] 15. Wrapper `:focus-visible` audit: `ytd-*-renderer:focus-visible`,
        `yt-icon-button:focus-visible` etc. that can never match (host never takes focus).
        Rewrite as `HOST:has(:focus-visible)` where the intent is unambiguous; list the rest.
 - [ ] 16. `position … !important` audit: list every `position` declared `!important` on an
