@@ -119,3 +119,28 @@ Needs live check (Tab through the page in Firefox):
   wrappers whose inner `tp-yt-paper-item` likely takes focus), chips
   (`yt-chip-cloud-chip-renderer`), history-page action buttons (~3238/3306), search
   expand/collapse buttons (~3036).
+
+## 5. Lockup audit (static): report only, no CSS changes
+
+36 rules name `ytd-video-renderer` / `ytd-rich-item-renderer` / `ytd-compact-video-renderer`
+/ `ytd-grid-video-renderer`. 10 already carry a `yt-lockup-view-model` arm. The 26
+without one fall into three groups:
+
+- **Rich-item feed wrapper** (1344, 1383, 1386, 1788): intentional. The lockup sits
+  INSIDE `ytd-rich-item-renderer` on the feed, and the ring is deliberately the wrapper's
+  `#content::after` (measured, commented in §9). Standalone lockups have their own
+  "standalone-card ring". No mapping needed.
+- **Watch sidebar compact renderers** (2135–2168): already mirrored by the separate
+  `#secondary yt-lockup-view-model` block (2180–2200: border, rose ring, inner-layer
+  strip) and 1508/1785/1880. Equivalent exists.
+- **Search rows** (717, 2788–2871, 3025) and the search/browse list rows (3102–3126):
+  **no lockup equivalent, and the mapping is NOT clear.** The search grammar is keyed to
+  `ytd-video-renderer`'s inner `#dismissible`, `.text-wrapper`, `#expandable-metadata`,
+  which have no 1:1 lockup counterparts. If YouTube moves search results to
+  `yt-lockup-view-model`, the generic lockup card rules (1447/1532) would still give
+  them a box and ring. They would lose the fixed `--s24-searchthumb` row layout and the
+  `#dismissible::after` ring. **Needs live check** whenever search results start showing
+  `yt-lockup-view-model` in the DOM. Then write a lockup arm against measured boxes.
+
+Nothing added. Every candidate either already has an equivalent or would be a guess
+about DOM that doesn't exist yet.

@@ -31,7 +31,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        `--s24-hair` / `--s24-ring` tokens.
 - [x] 4. Keyboard `:focus-visible`: re-assert visible focus rings in the bell / mic / volume
        "nuke zones" and anywhere outline is killed without a :focus-visible replacement.
-- [ ] 5. Lockup audit (static): list every `ytd-video-renderer` / `ytd-rich-item-renderer` /
+- [x] 5. Lockup audit (static): list every `ytd-video-renderer` / `ytd-rich-item-renderer` /
        `ytd-compact-video-renderer` / `ytd-grid-video-renderer` rule with no
        `yt-lockup-view-model` equivalent; add equivalents where the mapping is clear.
 - [ ] 6. Class-name rot: find dashed-BEM YouTube classes (`yt-spec-*__*`, `--` modifiers) that
