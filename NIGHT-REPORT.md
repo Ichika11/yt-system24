@@ -196,3 +196,37 @@ Deliberately NOT added:
 
 Note: line numbers quoted in items 1–6 of this report are from BEFORE the 21-line
 section map was inserted (item 7). Add ~21 to find them in the current file.
+
+## 9. Userscripts: `node --check` clean, 2 small fixes in videotint
+
+`node --check` passes on `userscripts/videotint.user.js`, `userscripts/yt-panel-scroll-sync.user.js`
+(and `tools/demo-mode.js`).
+
+Fixed in **videotint.user.js** (+9 / -2):
+- **Stale tint race.** `tintNextTooltip()` checks `nextHover` on entry, then
+  `await sampleTint(url)`, which on a cache miss waits for an image load. If the pointer
+  left Next during that wait, the tint still landed on the single shared `.ytp-tooltip`,
+  which by then can belong to Pause/Subtitles. This is the same class of bug the mouseout
+  timer-clearing comment already guards against. Now re-checks `enabled && nextHover`
+  after the await.
+- **mouseout from child elements.** `mouseout` bubbles when the pointer crosses the
+  button's own children (svg → path → button). That cleared the tint mid-hover, and the
+  next `mouseover` re-tinted 60 ms later (a flicker). Now ignored when `relatedTarget` is
+  still inside `.ytp-next-button`.
+- `@version` NOT bumped (night rule). **Bump to 1.11 on merge**, or userscript managers
+  won't pick the fix up.
+
+Risks noted, not changed:
+- videotint mixes `GM_registerMenuCommand` (old API) with `GM.getValue/GM.setValue`
+  (new API). Fine in Violentmonkey/Tampermonkey. Under Greasemonkey 4 the menu command
+  is undefined and throws after the async IIFE starts, before the event listeners are
+  attached. Worth a `typeof` guard if GM4 is ever a target.
+- videotint `palette()` hard-codes `DARK_ONLY = true`, and `syncMode()` flips
+  YouTube's `dark` attribute from palette luminance. On a light pywal palette, a watch
+  page will force a dark tint over it. That's intentional per the comment, but it
+  interacts with the light-mode findings in item 1.
+- panel-scroll-sync: `scrollParent()` runs `getComputedStyle` up the ancestor chain
+  on every ring frame (ResizeObserver during transitions). Fine at current DOM depth.
+  The capture-phase `wheel` listener dismisses the preview on ANY wheel, including
+  over the player volume. Harmless, since dismiss only acts when a preview is visible.
+  No bugs found.

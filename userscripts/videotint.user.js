@@ -216,7 +216,10 @@
       if (!url) continue;
       if (tip.dataset.s24TintUrl === url) return;  // already tinted for this frame
       const c = await sampleTint(url);
-      if (!c) return;
+      // sampleTint can await an image load; the pointer may have left the Next
+      // button meanwhile, and the ONE shared .ytp-tooltip may now belong to a
+      // different control. Same guard as the top of the function, re-checked.
+      if (!c || !enabled || !nextHover) return;
       tip.style.setProperty('--yt-next-tint', c.fill);
       tip.style.setProperty('--yt-next-ink',  c.ink);
       tip.dataset.s24Tint = '1';
@@ -248,7 +251,11 @@
   }, true);
   document.addEventListener('mouseout', e => {
     const t = e.target;
-    if (t && t.closest && t.closest('.ytp-next-button')) {
+    const btn = t && t.closest && t.closest('.ytp-next-button');
+    // mouseout also fires when the pointer moves between the button's own
+    // children (svg -> path -> button); only a real exit should clear the tint
+    if (btn && e.relatedTarget && btn.contains(e.relatedTarget)) return;
+    if (btn) {
       nextHover = false;
       tintTimers.forEach(clearTimeout);            // a pending 240ms re-tint would
       tintTimers = [];                             // otherwise land on whatever
