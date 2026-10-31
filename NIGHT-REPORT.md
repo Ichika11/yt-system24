@@ -144,3 +144,29 @@ without one fall into three groups:
 
 Nothing added. Every candidate either already has an equivalent or would be a guess
 about DOM that doesn't exist yet.
+
+## 6. Class-name rot: +6 / -2 lines
+
+Searched for dashed-BEM classes (`__elem`, `--mod`) and dashed `.yt-*` classes, and
+checked each against its camelCase twin.
+
+- Only two BEM classes remain: `.yt-spec-touch-feedback-shape__focus` (§6 focus-blob
+  kill) and `[class*="badge-shape-wiz__text"]` (duration badges). The second already
+  sits next to `[class*="ThumbnailBadgeViewModel"]`.
+- `.yt-spec-button-shape-next` (9 uses). The surface and hover rules already have
+  `[class*="ytSpecButtonShapeNext"]` twins. **Added** twins for the two masthead-only
+  rules that lacked them: the hover glyph accent (`:is(yt-icon, yt-icon-shape, svg)`),
+  and the grey hover-disc `::before/::after` kill.
+- `.yt-icon-shape`: 1017 (menu-popup icon hover) was the one place without the element
+  form next to it. Added `yt-icon-shape`.
+- `.yt-core-image`: already paired with `.ytCoreImageHost` everywhere.
+
+Deliberately NOT added:
+- A camelCase twin for `.yt-spec-touch-feedback-shape__focus`. It is a `display:none`
+  on YouTube's own focus indicator. Widening it would hide more keyboard focus on
+  controls this theme has no replacement ring for yet (see item 4's leftover list).
+- A loose `[class*="adgeShape"]` badge twin (the `hortsLockup` trick). It would also
+  match `.ytSpecIconBadgeShapeBadge`, the notification count badge. The badge rule is
+  later in the file at equal specificity, so it would win and repaint the alert badge
+  `--yt-bg`. If badges move to a camelCase class, find the real name live first.
+  **Needs live check.**

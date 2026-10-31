@@ -34,7 +34,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 - [x] 5. Lockup audit (static): list every `ytd-video-renderer` / `ytd-rich-item-renderer` /
        `ytd-compact-video-renderer` / `ytd-grid-video-renderer` rule with no
        `yt-lockup-view-model` equivalent; add equivalents where the mapping is clear.
-- [ ] 6. Class-name rot: find dashed-BEM YouTube classes (`yt-spec-*__*`, `--` modifiers) that
+- [x] 6. Class-name rot: find dashed-BEM YouTube classes (`yt-spec-*__*`, `--` modifiers) that
        now have camelCase versions; add `[class*="..."]` fallbacks next to them.
 - [ ] 7. Section map: add/refresh a table-of-contents comment at the top of the template
        listing every section with its line range.

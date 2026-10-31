@@ -813,6 +813,8 @@ yt-icon-button:has(:focus-visible) :is(yt-icon, svg),  /* keyboard: inner #butto
 ytd-masthead .yt-spec-button-shape-next:is(:hover, :focus-visible) yt-icon,
 ytd-masthead .yt-spec-button-shape-next:is(:hover, :focus-visible) yt-icon-shape,
 ytd-masthead .yt-spec-button-shape-next:is(:hover, :focus-visible) svg,
+/* camelCase twin — the button surface rule above already matches both names */
+ytd-masthead :is(a, button)[class*="ytSpecButtonShapeNext"]:is(:hover, :focus-visible) :is(yt-icon, yt-icon-shape, svg),
 .ytSearchboxComponentSearchButton:is(:hover, :focus-visible) :is(yt-icon, svg),
 .ytSearchboxComponentVoiceSearchButton:is(:hover, :focus-visible) :is(yt-icon, svg) {{
   color: var(--yt-hot) !important;
@@ -822,7 +824,9 @@ yt-icon-button:is(:hover, :focus-visible) svg *,
 ytd-masthead button:is(:hover, :focus-visible) svg * {{ fill: currentColor !important; }}
 /* the grey hover disc on bell/create is drawn on ::before/::after */
 ytd-masthead .yt-spec-button-shape-next::before,
-ytd-masthead .yt-spec-button-shape-next::after {{
+ytd-masthead .yt-spec-button-shape-next::after,
+ytd-masthead :is(a, button)[class*="ytSpecButtonShapeNext"]::before,
+ytd-masthead :is(a, button)[class*="ytSpecButtonShapeNext"]::after {{
   display: none !important;
   background: transparent !important;
 }}
@@ -1014,7 +1018,7 @@ ytd-menu-navigation-item-renderer:is(:hover, :focus-visible) :is(tp-yt-paper-ite
 [class*="ytListItemViewModel"]:is(:hover, :focus-visible) :is(span, yt-icon, svg) {{
   color: var(--yt-hot) !important;
 }}
-ytd-menu-popup-renderer :is(yt-icon, .yt-icon-shape, yt-icon-button):is(:hover, :focus-visible) {{
+ytd-menu-popup-renderer :is(yt-icon, yt-icon-shape, .yt-icon-shape, yt-icon-button):is(:hover, :focus-visible) {{
   background: transparent !important;
 }}
 
