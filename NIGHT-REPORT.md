@@ -218,9 +218,10 @@ Fixed in **videotint.user.js** (+9 / -2):
 
 Risks noted, not changed:
 - videotint mixes `GM_registerMenuCommand` (old API) with `GM.getValue/GM.setValue`
-  (new API). Fine in Violentmonkey/Tampermonkey. Under Greasemonkey 4 the menu command
-  is undefined and throws after the async IIFE starts, before the event listeners are
-  attached. Worth a `typeof` guard if GM4 is ever a target.
+  (new API). Fine in Violentmonkey/Tampermonkey. Under Greasemonkey 4 `GM_registerMenuCommand`
+  is undefined and throws. That happens before the `yt-navigate-finish` listener and the
+  first `retint()` are reached, so the theme would never tint. Worth a `typeof` guard
+  if GM4 is ever a target.
 - videotint `palette()` hard-codes `DARK_ONLY = true`, and `syncMode()` flips
   YouTube's `dark` attribute from palette luminance. On a light pywal palette, a watch
   page will force a dark tint over it. That's intentional per the comment, but it
