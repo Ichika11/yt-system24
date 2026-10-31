@@ -1,0 +1,11 @@
+[Unit]
+Description=Auto-build YouTube pywal theme on template save
+
+[Service]
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.config/scripts/yt-autobuild.sh
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+

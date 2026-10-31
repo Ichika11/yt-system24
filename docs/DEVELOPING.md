@@ -59,6 +59,55 @@ ln -sfn ~/yt-system24/templates/youtube.user.css ~/.config/wal/templates/youtube
 so there is exactly one file and the repo can't drift from what's installed.
 Drift is how a two-month-old copy of this theme ended up in a dotfiles repo.
 
+### Auto-build on save
+
+Saving the template is the whole loop. A systemd user service watches it and,
+on every save: validates through `.format()`, bumps `@version`, renders with
+`wal -n --theme ~/.cache/caelestia-wal.json`, and copies the result to
+`~/.cache/wal/yt-stylus.user.css` for Stylus live reload. A desktop
+notification reports the new version, or `build FAILED` if the template
+doesn't format — in which case nothing is rendered, so a stray brace can't
+take the other wal templates down with it.
+
+Never bump `@version` by hand any more; the build does it.
+
+| file (copies in `tools/live/`) | installed at |
+|---|---|
+| `yt-build.sh` | `~/.config/scripts/yt-build.sh` |
+| `yt-autobuild.sh` | `~/.config/scripts/yt-autobuild.sh` |
+| `yt-autobuild.service` | `~/.config/systemd/user/yt-autobuild.service` |
+
+```bash
+ytb               # validate + bump + render + copy (fish alias)
+ytb --no-bump     # same, keep the current version
+ytb --status      # @version of template / wal output / Stylus copy
+systemctl --user restart yt-autobuild     # after editing the watcher
+journalctl --user -u yt-autobuild -n 20   # what the last saves did
+```
+
+Install on a new machine:
+
+```bash
+install -Dm755 tools/live/yt-build.sh      ~/.config/scripts/yt-build.sh
+install -Dm755 tools/live/yt-autobuild.sh  ~/.config/scripts/yt-autobuild.sh
+install -Dm644 tools/live/yt-autobuild.service ~/.config/systemd/user/yt-autobuild.service
+systemctl --user daemon-reload && systemctl --user enable --now yt-autobuild
+```
+
+Two traps:
+
+- **The watcher watches the symlink's target**, resolved with `readlink -f`.
+  inotify on `~/.config/wal/templates/` never sees writes to the real file in
+  this repo — the first version of the watcher sat there silently doing
+  nothing.
+- **The bump is itself a write.** The build stores the template's hash after
+  bumping, and the watcher skips any save whose hash matches, so a build
+  doesn't trigger another build.
+
+If Stylus still shows the old version after a successful build, the install
+tab is gone — reinstall from `file:///home/ichika/.cache/wal/yt-stylus.user.css`,
+tick Live reload, pin the tab.
+
 ## Screenshots
 
 `tools/demo-mode.js` replaces titles, channel names and thumbnails with

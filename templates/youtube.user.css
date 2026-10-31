@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube pywal
 @namespace      ichika
-@version        2.6.65
+@version        2.6.71
 @description    TUI/terminal-styled YouTube in the system24 grammar, re-themed from the desktop wallpaper by pywal. Covers youtube.com, YouTube Music and Shorts. Inspired by refact0r's system24 for Discord.
 @author         ichika
 @license        MIT
@@ -3837,4 +3837,68 @@ ytd-app:has(tp-yt-app-drawer[opened])::before {{
 ytd-app:has(tp-yt-app-drawer[opened] #contentContainer:hover)::before {{
   border-color: var(--yt-hot);
 }}
+}}
+
+/* ── watch-actions-bar: one fused bar, wide icon buttons, 12px right inset ── */
+ytd-watch-metadata #actions ytd-menu-renderer,
+ytd-watch-metadata #actions #top-level-buttons-computed,
+ytd-watch-metadata #actions #flexible-item-buttons {{
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  margin: 0 !important;
+}}
+/* right inset: nothing in the chain may push past the box padding */
+ytd-watch-metadata #top-row,
+ytd-watch-metadata #actions,
+ytd-watch-metadata #actions-inner,
+ytd-watch-metadata #actions #menu {{
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}}
+/* every wrapper flush (no descendant-only assumptions, YT nests these freely) */
+ytd-watch-metadata #actions :is(
+  yt-button-shape, #button-shape, yt-button-view-model, button-view-model,
+  toggle-button-view-model, ytd-button-renderer, ytd-download-button-renderer,
+  segmented-like-dislike-button-view-model, like-button-view-model, dislike-button-view-model
+) {{
+  margin: 0 !important;
+  padding: 0 !important;
+}}
+/* the buttons themselves: class-agnostic (YT moved to camelCase classes) */
+ytd-watch-metadata #actions button {{
+  margin: 0 0 0 -1px !important;
+  border-radius: 0 !important;
+  width: auto !important;
+  min-width: 56px !important;
+  justify-content: center !important;
+}}
+ytd-watch-metadata #actions button:is(:hover, :focus-visible) {{
+  position: relative !important;
+  z-index: 1 !important;
+}}
+
+/* right inset = avatar inset (13px). Measured 2.6.70: ytd-menu-renderer
+   overflows the box by 3px and carries 8px padding-right, so the last button
+   sat 5px from the edge. Shift the bar visually; translate = no layout fight. */
+ytd-watch-metadata #actions ytd-menu-renderer {{
+  transform: translateX(-8px) !important;
+}}
+
+/* ── player-popups-sharp: right-click menu + settings popups, no rounding ── */
+.ytp-popup,
+.ytp-contextmenu,
+.ytp-settings-menu,
+.ytp-contextmenu .ytp-panel,
+.ytp-contextmenu .ytp-panel-menu,
+.ytp-settings-menu .ytp-panel,
+.ytp-settings-menu .ytp-panel-menu,
+.ytp-menuitem,
+.ytp-menuitem-toggle-checkbox {{
+  border-radius: 0 !important;
+}}
+.ytp-contextmenu {{
+  background: var(--yt-panel) !important;
+  border: var(--s24-hair) solid var(--yt-line) !important;
+  box-shadow: none !important;
 }}
