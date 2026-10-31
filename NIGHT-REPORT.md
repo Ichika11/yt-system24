@@ -59,3 +59,20 @@ specificity, so the later one always wins.
 
 Not covered: overrides across different selector strings that match the same element
 (e.g. `ytd-foo` vs `ytd-app ytd-foo`). Telling those apart needs a live DOM.
+
+## 3. Prune pass B (ring/border widths): 2 lines changed
+
+The grammar is already almost fully tokenized. 140 uses of `--s24-ring/--s24-hair/--s24-border`.
+No `border`/`outline`/`outline-offset`/`box-shadow` in the template uses a px literal
+for a ring or border. No 3px stragglers.
+
+- Changed: lines 1762 and 3167, `padding-left: calc(var(--s24-ring) + 1px)` →
+  `calc(var(--s24-ring) + var(--s24-hair))`. Same computed value today (3px). The comment
+  at ~1753 already describes it as "the ring's own width plus a hair". Now it follows
+  `--s24-hair` too.
+- Left: `::-webkit-scrollbar-thumb { border: 2px solid var(--yt-bg) }` (line 260). It is
+  thumb inset padding, not a ring or structural border, so tying it to `--s24-border` would
+  be a semantic stretch. Note that Firefox doesn't render `::-webkit-scrollbar-*` anyway,
+  so this rule is Chromium-only.
+- Left: the `2px` text-shadow/drop-shadow blur radii on the player halo (2232/2235/2336).
+  These are blur sizes, not rings.

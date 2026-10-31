@@ -1759,7 +1759,7 @@ ytd-thumbnail-overlay-toggle-button-renderer {{
    hardcoded 3px. */
 .ytLockupMetadataViewModelMenuButton {{ right: 10px !important; }}
 yt-lockup-metadata-view-model.ytLockupMetadataViewModelHost {{
-  padding-left: calc(var(--s24-ring) + 1px) !important;
+  padding-left: calc(var(--s24-ring) + var(--s24-hair)) !important;
   padding-right: 48px !important;
   box-sizing: border-box !important;
 }}
@@ -3164,7 +3164,7 @@ ytd-shorts :is(#navigation-button-down, #navigation-button-up) button {{
    the kebab is absolutely positioned against the right edge (it overlaps the
    174px text column, so it is out of flow) and does not move with it. */
 [class~="shortsLockupViewModelHostOutsideMetadata"] {{
-  padding-left: calc(var(--s24-ring) + 1px) !important;
+  padding-left: calc(var(--s24-ring) + var(--s24-hair)) !important;
   box-sizing: border-box !important;
 }}
 

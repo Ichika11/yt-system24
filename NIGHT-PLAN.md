@@ -27,7 +27,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        tokens where safe; list the rest.
 - [x] 2. Prune pass A: exact-duplicate rules and selectors declared more than once with
        identical or fully-overridden declarations. Merge/remove only provably dead ones.
-- [ ] 3. Prune pass B: unify ring/border widths (2px vs 3px stragglers) onto
+- [x] 3. Prune pass B: unify ring/border widths (2px vs 3px stragglers) onto
        `--s24-hair` / `--s24-ring` tokens.
 - [ ] 4. Keyboard `:focus-visible`: re-assert visible focus rings in the bell / mic / volume
        "nuke zones" and anywhere outline is killed without a :focus-visible replacement.
