@@ -533,3 +533,42 @@ Listed every pseudo-class and pseudo-element used across all 463 rules (`:is` ×
   ESR 115) those whole lists would drop. Current ESRs (128/140) support it, so no action.
 
 Nothing changed.
+
+## 19. Stale cross-references in comments: 2 comment fixes, 1 noted
+
+Checked every `§N` pointer (24), every `~line`/`~N%` figure, and every named
+"see …", "above", "below", "further up/down" pointer (≈50) against the section map and
+the rule each one names.
+
+- **Fixed:** `--s24-strip-open` and `--s24-searchthumb` (~120–121) said "see § search".
+  The only `search` subsection with that name is the search *box* in §6 (~856), while
+  both tokens are consumed in §13 (~2876, ~2960). Both now read "see §13 search".
+  Padding was kept so the comment column stays aligned. Comment text only.
+- **Verified correct:** §1 token repointing (refs at ~2786, 3127, 3449), §6 chip ring and
+  spec-button hover / control border (~466, 1691–1724, 3303; targets ~769–838), §9
+  overlay-ring rationale (~3134, 3218), §14 inert (~17), "the standalone-card ring"
+  below (~1364/1377 → ~1443), `ytd-rich-item-renderer:hover *` further down (~1360 →
+  ~1431), the metadata z-index "further up" (~1799 → `z-index: 61` ~1587), the player
+  "inner layers" block below (~2336 → ~2347). Hard-coded "2px ring/border" mentions match
+  the current `--s24-ring` / `--s24-border` (both 2px).
+- **Noted, not changed:** the player comment at ~2250–2254 says the hypothetical
+  `:is(button,a,div,span)[class*="button"]` arm "scores (1,2,1), which outranks the
+  (1,1,1) resting-chip rule below". The resting-chip button selector (~2296),
+  `… .ytp-chrome-controls button:not(.ytp-volume-icon)`, actually scores (1,2,1) as well,
+  probably because `:not()` was added after the comment was written. The rationale ("don't
+  set `background` in that block") still holds: at equal specificity, source order and the
+  `.ytp-volume-area`/`.ytp-time-wrapper` arms (1,1,0) make it fragile anyway. But the
+  numbers are stale. **Owner call** on rewording; it's left alone because it records
+  a past bug.
+
+build.py --check + tinycss2: 460 rules, 0 errors. No line counts changed, so the section
+map is still accurate.
+
+### Run 3 summary
+
+Items 17–19 are done (3 commits). The only template change is two comment
+cross-references (`§ search` → `§13 search`). The duplicate-property and
+selector-poisoning audits came back clean. New owner calls: whether to keep the
+`::-webkit-scrollbar` block (dead on Firefox and on Chromium ≥121 because
+`scrollbar-color` is set), and the stale specificity numbers in the player comment at ~2252.
+No new live checks.

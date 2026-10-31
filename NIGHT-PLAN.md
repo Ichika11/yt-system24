@@ -63,5 +63,5 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 - [x] 18. Selector-list poisoning: comma lists where one selector Firefox can't parse
        (`::-webkit-*`, `:host`, unknown pseudo) would drop the whole rule. Report; split
        only where the intent is unambiguous.
-- [ ] 19. Stale cross-references in comments: `§N` / "see …" / `~line` pointers that no
+- [x] 19. Stale cross-references in comments: `§N` / "see …" / `~line` pointers that no
        longer point at the right section. Fix the comment text only.

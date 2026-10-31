@@ -117,8 +117,8 @@
   --s24-bar:    56px;   /* masthead / chip-bar row height                   */
   --s24-chip:   36px;   /* chip height — the scroll arrows match it         */
   --s24-strip-open: 260px; /* search chapters/summary strip open ceiling —
-                              keep just above real content, see § search   */
-  --s24-searchthumb: 360px; /* search-row thumbnail width (see § search)   */
+                              keep just above real content, see §13 search */
+  --s24-searchthumb: 360px; /* search-row thumbnail width (see §13 search) */
   --s24-rail:   73px;   /* mini-guide column width                          */
   --s24-drawer: 240px;  /* open guide drawer width                          */
 
