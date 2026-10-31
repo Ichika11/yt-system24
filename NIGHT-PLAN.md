@@ -36,7 +36,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        `yt-lockup-view-model` equivalent; add equivalents where the mapping is clear.
 - [x] 6. Class-name rot: find dashed-BEM YouTube classes (`yt-spec-*__*`, `--` modifiers) that
        now have camelCase versions; add `[class*="..."]` fallbacks next to them.
-- [ ] 7. Section map: add/refresh a table-of-contents comment at the top of the template
+- [x] 7. Section map: add/refresh a table-of-contents comment at the top of the template
        listing every section with its line range.
 - [ ] 8. Docs: update `README.md` / `docs/DEVELOPING.md` "Known open" with tonight's findings.
 - [ ] 9. Userscripts: lint `userscripts/*.js` (node --check), fix obvious bugs, note risks.

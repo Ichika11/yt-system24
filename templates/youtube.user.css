@@ -26,6 +26,27 @@
    sharing only the palette. */
 @-moz-document domain("www.youtube.com") {{
 
+/* ── SECTION MAP ──────────────────────────────────────────────────────────
+   Line ranges of every numbered section. Generated — refresh with
+   `python3 tools/section-map.py` after edits (build.py does not).
+
+   §1      50–200   TOKENS
+   §2     201–296   GLOBAL RESET
+   §3     297–521   LAYOUT SHELL — masthead, chip bar, mini-guide rail
+   §4     522–670   PANELS — the box grammar
+   §5     671–740   RESPONSIVE
+   §6     741–959   CONTROLS — buttons, chips, icons, inputs
+   §7     960–1226  MENUS, DROPDOWNS, DIALOGS
+   §8    1227–1343  GUIDE — mini rail + drawer
+   §9    1344–1960  FEED CARDS — legacy renderers AND the lockup migration
+   §10   1961–2232  WATCH PAGE
+   §11   2233–2566  PLAYER
+   §12   2567–2807  CHANNEL PAGES
+   §13   2808–3574  SECONDARY PAGES — search, shorts, settings, live chat
+   §14   3575–3825  YOUTUBE MUSIC (music.youtube.com)
+   §15   3826–3957  BRANDING — logo swap, drawer filler
+   ── end of section map (tools/section-map.py) ── */
+
 /* ══════════════════════════════════════════════════════════════════════════
    1. TOKENS
    The only block you should need to edit by hand. Everything below reads

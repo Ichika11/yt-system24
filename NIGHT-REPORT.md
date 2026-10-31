@@ -170,3 +170,18 @@ Deliberately NOT added:
   later in the file at equal specificity, so it would win and repaint the alert badge
   `--yt-bg`. If badges move to a camelCase class, find the real name live first.
   **Needs live check.**
+
+## 7. Section map: +21 lines in the template, +1 new tool
+
+- New `tools/section-map.py` (comment-only, stdlib). It writes a SECTION MAP comment
+  right after the `@-moz-document` line, listing §1–§15 with line ranges. The map's own
+  height is solved to a fixed point, so the numbers it prints are the real post-insert
+  lines (spot-checked: §2 rule at 201, §15 rule at 3826, EOF 3957). It is idempotent, and
+  `--check` exits 1 when stale. build.py does NOT call it. The owner decides whether to
+  wire `section-map.py --check` into build.py or the save hook. Without that, the ranges
+  drift on every edit.
+- Finding: the two 2.6.71 blocks at the end of the file (`watch-actions-bar`, line
+  ~3895, and `player-popups-sharp`, ~3941) sit inside **§15 BRANDING**, but they belong
+  to §10 WATCH PAGE and §11 PLAYER. Not moved tonight: moving them changes cascade
+  order against everything between, so it needs a live check. Suggest relocating them
+  after a live comparison.
