@@ -307,3 +307,43 @@ Read, never defined in CSS:
 
 Nothing removed: both dead tokens are in the "edit by hand" block, where removing a
 knob is a user-facing change.
+
+## 13. Hover/focus consistency: +11 selectors, report for the rest
+
+Scripted: every `:hover` selector that paints (outline/border-color/color/fill/background,
+excluding resets) and has no `:focus-visible` or `:has(:focus-visible)` twin anywhere in
+the file. 31 hits.
+
+**Twins added** (interactive rows/buttons where the mapping is unambiguous; same rule,
+same paint, so no new box):
+- `ytd-notification-renderer:has(:focus-visible)`: notification menu rows.
+- `ytd-transcript-segment-renderer` / `ytd-macro-markers-list-item-renderer
+  :has(:focus-visible)`: transcript and chapter rows (click-to-seek).
+- `ytd-playlist-panel-video-renderer:has(:focus-visible)`: queue rows (lime ring).
+- `#secondary :is(compact renderers):has(:focus-visible) #dismissible`: legacy sidebar
+  cards (rose ring). The lockup sidebar cards already had this.
+- `.ytp-menuitem:focus-visible`: player settings/context menu rows.
+- `ytd-search … :is(#expand, #collapse):has(:focus-visible) :is(yt-icon, svg)`:
+  search strip chevrons (glyph only).
+- `ytd-shorts :is(#actions, #menu) button:focus-visible`: Shorts action buttons.
+- `ytd-settings-sidebar-renderer a:focus-visible`: settings nav.
+
+Section map refreshed (`tools/section-map.py`) since line counts moved. build.py
+--check + tinycss2: 460 rules, 0 errors.
+
+**Left as hover-only, by design** ("structural chrome quiet"; these are panels, not
+controls): page/playlist/channel headers (1100, 2603, 3430), drawer `#contentContainer`
+(1295, 3890), `ytd-watch-metadata`, `ytd-comments`, `ytd-comment-thread-renderer`,
+`ytd-playlist-panel-renderer`, `ytd-watch-next-secondary-results-renderer`,
+history feed-actions (3247), live-chat rows (3563), scrollbar thumb (282).
+
+**Left, undecided** (cards with many focusable children; a `:has(:focus-visible)` ring
+would light the whole card while tabbing through its like/comment buttons, which is what
+lockups do, but posts are larger): `ytd-backstage-post-thread-renderer`,
+`ytd-backstage-post-renderer`, `ytd-post-renderer`, `ytd-shared-post-renderer` (2764).
+Player `.ytp-time-wrapper` (2320) isn't focusable. Compact-renderer
+`ytd-thumbnail:hover yt-img-shadow` is a sub-target of the card ring.
+
+Needs live check: `.ytp-menuitem:focus-visible`. YouTube moves focus into the settings
+menu programmatically when it opens. Confirm that a MOUSE-opened menu doesn't show a ring
+on its first row (it shouldn't: focus-visible follows the last input modality).

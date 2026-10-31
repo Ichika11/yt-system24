@@ -47,5 +47,5 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        flavours. Report failures; no palette changes.
 - [x] 12. Dead-token hunt: custom properties defined but never read, and read but never
        defined (outside YouTube's own --yt-spec-* family).
-- [ ] 13. Hover/focus consistency: list `:hover` rules on interactive elements that have no
+- [x] 13. Hover/focus consistency: list `:hover` rules on interactive elements that have no
        `:focus-visible` / `:has(:focus-visible)` twin. Report-only unless the twin is trivial.

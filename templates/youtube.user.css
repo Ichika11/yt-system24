@@ -36,15 +36,15 @@
    §4     522–670   PANELS — the box grammar
    §5     671–740   RESPONSIVE
    §6     741–959   CONTROLS — buttons, chips, icons, inputs
-   §7     960–1226  MENUS, DROPDOWNS, DIALOGS
-   §8    1227–1343  GUIDE — mini rail + drawer
-   §9    1344–1960  FEED CARDS — legacy renderers AND the lockup migration
-   §10   1961–2232  WATCH PAGE
-   §11   2233–2566  PLAYER
-   §12   2567–2807  CHANNEL PAGES
-   §13   2808–3574  SECONDARY PAGES — search, shorts, settings, live chat
-   §14   3575–3825  YOUTUBE MUSIC (music.youtube.com)
-   §15   3826–3957  BRANDING — logo swap, drawer filler
+   §7     960–1227  MENUS, DROPDOWNS, DIALOGS
+   §8    1228–1344  GUIDE — mini rail + drawer
+   §9    1345–1961  FEED CARDS — legacy renderers AND the lockup migration
+   §10   1962–2238  WATCH PAGE
+   §11   2239–2573  PLAYER
+   §12   2574–2814  CHANNEL PAGES
+   §13   2815–3585  SECONDARY PAGES — search, shorts, settings, live chat
+   §14   3586–3836  YOUTUBE MUSIC (music.youtube.com)
+   §15   3837–3968  BRANDING — logo swap, drawer filler
    ── end of section map (tools/section-map.py) ── */
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -1168,7 +1168,8 @@ ytd-notification-renderer {{
   margin: 6px !important;
   transition: border-color var(--s24-motion) !important;
 }}
-ytd-notification-renderer:hover {{
+ytd-notification-renderer:hover,
+ytd-notification-renderer:has(:focus-visible) {{
   border-color: var(--yt-hot) !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -2066,7 +2067,9 @@ ytd-macro-markers-list-item-renderer {{
   transition: border-color var(--s24-motion) !important;
 }}
 ytd-transcript-segment-renderer:hover,
-ytd-macro-markers-list-item-renderer:hover {{
+ytd-macro-markers-list-item-renderer:hover,
+ytd-transcript-segment-renderer:has(:focus-visible),
+ytd-macro-markers-list-item-renderer:has(:focus-visible) {{
   border-color: var(--yt-hot) !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -2122,7 +2125,8 @@ ytd-playlist-panel-video-renderer {{
   width: 100% !important;
   transition: border-color var(--s24-motion) !important;
 }}
-ytd-playlist-panel-video-renderer:hover {{
+ytd-playlist-panel-video-renderer:hover,
+ytd-playlist-panel-video-renderer:has(:focus-visible) {{
   border-color: var(--yt-hot-lime) !important;
   outline: var(--s24-ring) solid var(--yt-hot-lime) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -2177,6 +2181,8 @@ ytd-watch-next-secondary-results-renderer:hover {{
 }}
 #secondary :is(ytd-compact-video-renderer, ytd-compact-radio-renderer,
                ytd-compact-playlist-renderer):hover #dismissible,
+#secondary :is(ytd-compact-video-renderer, ytd-compact-radio-renderer,
+               ytd-compact-playlist-renderer):has(:focus-visible) #dismissible,
 #secondary :is(ytd-compact-video-renderer, ytd-compact-radio-renderer,
                ytd-compact-playlist-renderer) ytd-thumbnail:hover yt-img-shadow {{
   border-color: var(--yt-hot-rose) !important;
@@ -2481,7 +2487,8 @@ ytd-miniplayer, ytd-miniplayer #container {{
   border: var(--s24-hair) solid var(--yt-line) !important;
   color: var(--yt-text) !important;
 }}
-.ytp-menuitem:hover {{
+.ytp-menuitem:hover,
+.ytp-menuitem:focus-visible {{
   background: transparent !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -3087,6 +3094,8 @@ ytd-search ytd-expandable-metadata-renderer :is(#expand, #collapse)
   display: none !important;
 }}
 ytd-search ytd-expandable-metadata-renderer :is(#expand, #collapse):hover
+  :is(yt-icon, svg),
+ytd-search ytd-expandable-metadata-renderer :is(#expand, #collapse):has(:focus-visible)
   :is(yt-icon, svg) {{
   color: var(--yt-hot) !important;
   fill:  var(--yt-hot) !important;
@@ -3195,7 +3204,8 @@ ytd-shorts :is(#actions, ytd-like-button-renderer, #menu) button,
   border: var(--s24-hair) solid var(--yt-line) !important;
   color: var(--yt-text) !important;
 }}
-ytd-shorts :is(#actions, #menu) button:hover {{
+ytd-shorts :is(#actions, #menu) button:hover,
+ytd-shorts :is(#actions, #menu) button:focus-visible {{
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
 }}
@@ -3530,7 +3540,8 @@ ytd-two-column-browse-results-renderer #primary ytd-section-list-renderer {{
   color: var(--yt-text) !important;
 }}
 ytd-settings-sidebar-renderer a[selected],
-ytd-settings-sidebar-renderer a:hover {{
+ytd-settings-sidebar-renderer a:hover,
+ytd-settings-sidebar-renderer a:focus-visible {{
   color: var(--yt-hot) !important;
   background: transparent !important;
 }}
