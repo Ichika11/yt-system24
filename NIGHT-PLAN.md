@@ -1,0 +1,44 @@
+# Night plan — 2026-11-01
+
+Unattended work on branch `night` in `~/yt-system24-night` (a git worktree).
+The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
+`git diff main..night` in the morning and merges what they like.
+
+## Rules for every run
+
+- Work ONLY in `~/yt-system24-night`. Never edit `~/yt-system24`, `~/.config`, or `~/.cache`.
+- Never edit `@version` (the live auto-build bumps it on merge).
+- Template = `templates/youtube.user.css`. Every literal brace doubled `{{ }}`.
+- After every edit: `python3 tools/build.py --check` must print OK. If it fails, fix or revert.
+- No live browser is available — static analysis only. Be conservative: when unsure whether a
+  rule is dead or load-bearing, LEAVE IT and list it in the report instead.
+- Settled design decisions (don't change): search box and video container get NO ring;
+  structural chrome quiet, interactive elements ringed.
+- Commit after each item: `git commit -am "night: <item>"` (git add new files first).
+- Log each item in `NIGHT-REPORT.md`: what changed, line counts, what needs a live check.
+- Take the first unchecked item, finish it, tick it here (`[x]`), commit, then take the next.
+  Stop after ~45 min of work or when every item is ticked.
+
+## Backlog (in order)
+
+- [ ] 1. Light-mode audit: find hardcoded dark literals (#000, #0f0f0f, #111…, rgba(0,0,0,…)),
+       dark-only scrims/overlays, `filter: invert()` / `mix-blend-mode` hacks, and
+       `--yt-on-accent` / `--yt-hover-fill` derivations that assume a dark bg. Replace with
+       tokens where safe; list the rest.
+- [ ] 2. Prune pass A: exact-duplicate rules and selectors declared more than once with
+       identical or fully-overridden declarations. Merge/remove only provably dead ones.
+- [ ] 3. Prune pass B: unify ring/border widths (2px vs 3px stragglers) onto
+       `--s24-hair` / `--s24-ring` tokens.
+- [ ] 4. Keyboard `:focus-visible`: re-assert visible focus rings in the bell / mic / volume
+       "nuke zones" and anywhere outline is killed without a :focus-visible replacement.
+- [ ] 5. Lockup audit (static): list every `ytd-video-renderer` / `ytd-rich-item-renderer` /
+       `ytd-compact-video-renderer` / `ytd-grid-video-renderer` rule with no
+       `yt-lockup-view-model` equivalent; add equivalents where the mapping is clear.
+- [ ] 6. Class-name rot: find dashed-BEM YouTube classes (`yt-spec-*__*`, `--` modifiers) that
+       now have camelCase versions; add `[class*="..."]` fallbacks next to them.
+- [ ] 7. Section map: add/refresh a table-of-contents comment at the top of the template
+       listing every section with its line range.
+- [ ] 8. Docs: update `README.md` / `docs/DEVELOPING.md` "Known open" with tonight's findings.
+- [ ] 9. Userscripts: lint `userscripts/*.js` (node --check), fix obvious bugs, note risks.
+- [ ] 10. Publish prep checklist: confirm license, credit to refact0r's system24,
+       @homepageURL/@updateURL handling in build.py, flavours build cleanly.
