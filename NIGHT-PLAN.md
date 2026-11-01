@@ -81,3 +81,11 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        exact, same-meaning matches.
 - [x] 25. Comment hygiene: TODO/FIXME/XXX markers, commented-out CSS, and version-stamp
        comments (`(2.6.x)`) that only record history. Report; fix typos in comments only.
+- [x] 26. Shorthand-reset audit: within one rule block, a shorthand (`background`, `border`,
+       `margin`, `padding`, `inset`, `font`, `transition`, `outline`…) declared AFTER one of its
+       own longhands silently resets it. Fix only when the order is provably accidental; list rest.
+- [ ] 27. `var()` fallback drift: `var(--token, fallback)` whose fallback differs from the
+       token's value in §1 TOKENS (stale fallbacks mislead readers). Report; fix only exact
+       stale copies where the token is always defined.
+- [ ] 28. Firefox-prefix audit: `-webkit-*` properties with no unprefixed twin that Firefox
+       needs (or vice versa), and `-moz-*` properties Firefox has since dropped. Report only.

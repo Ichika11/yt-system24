@@ -776,3 +776,24 @@ note in the §14 header. The `:has()` audit found only one expensive-shaped sele
 hover-driven drawer-art border on `ytd-app`. It needs a live Performance check, and the
 other 61 are fine. New owner call: whether the 12px paddings and margins should track
 `--s24-gap` (which drops to 8px under the responsive breakpoint).
+
+---
+
+## Run 6 (2026-11-01, ~07:00): items 26–28 added and done
+
+All of 1–25 were ticked, so I added three static items. Process note: running
+`tools/build.py --help` is NOT a dry run. It ignores unknown flags and rewrote
+`dist/youtube-pywal.snapshot.user.css`. I restored that file with `git checkout`
+straight away, so nothing in `dist/` changed. Owner call: should build.py reject
+unknown arguments?
+
+## 26. Shorthand-reset audit: clean, no changes
+
+I parsed all 476 leaf rule blocks (1411 declarations) and looked for a shorthand
+(`background`, `border*`, `margin`, `padding`, `inset`, `font`, `transition`,
+`outline`, `animation`, `flex`, `border-radius`, `overflow`, `gap`, `mask`,
+`list-style`, `text-decoration`, `place-items`, `columns`) declared after one of its
+own longhands in the same block. **There are 0 hits.** 61 blocks have the safe
+order (shorthand first, then longhand override). No `all:` resets anywhere.
+Not covered: resets across separate rules with the same selector, where the
+cascade decides by specificity and order. Item 2 already covered those.
