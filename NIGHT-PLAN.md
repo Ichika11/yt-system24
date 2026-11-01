@@ -87,5 +87,5 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 - [x] 27. `var()` fallback drift: `var(--token, fallback)` whose fallback differs from the
        token's value in §1 TOKENS (stale fallbacks mislead readers). Report; fix only exact
        stale copies where the token is always defined.
-- [ ] 28. Firefox-prefix audit: `-webkit-*` properties with no unprefixed twin that Firefox
+- [x] 28. Firefox-prefix audit: `-webkit-*` properties with no unprefixed twin that Firefox
        needs (or vice versa), and `-moz-*` properties Firefox has since dropped. Report only.

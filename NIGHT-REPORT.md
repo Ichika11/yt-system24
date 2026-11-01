@@ -810,3 +810,25 @@ Neither token is defined in §1, and both fallbacks are deliberate:
   all three together. The contract is consistent.
 `--yt-next-tint` (2539) has no fallback, but it can't be unset while the selector
 matches, so it needs no fallback.
+
+## 28. Firefox-prefix audit: report only, no changes
+
+The only `-moz-` in the file is `@-moz-document`, which Stylus requires. There are no
+`-ms-` properties and no prefixed values (`-webkit-box`, `-moz-fit-content`, prefixed
+gradients).
+- `-webkit-mask-*` ×4 (§15, 3862–3865): the unprefixed `mask-*` twins sit in the
+  same block. Fine.
+- `-webkit-text-fill-color` ×5 (866, 1214, 2763, 2810, 3746): this property has no
+  unprefixed form, and Firefox supports it with the prefix. Each one copies the
+  `color` next to it, so it does its job of beating YouTube's own fill-color on inputs
+  and titles. Fine. (3746 is in inert §14.)
+- **Needs live check: scrollbars (278–284).** `* {{ scrollbar-color; scrollbar-width }}`
+  covers Firefox. But Chromium 121+ ignores `::-webkit-scrollbar*` on any element that
+  has a standard `scrollbar-color`/`scrollbar-width`, and `*` gives that to every element.
+  So in a Chromium browser the 5 webkit rules, including the `:hover` → `--yt-hot` thumb,
+  are probably dead. Firefox is unaffected because it never read them. Owner call:
+  1. Keep them for old Chromium.
+  2. Drop them.
+  3. Wrap the standard pair in `@supports not selector(::-webkit-scrollbar)` so
+     Chromium keeps the hover-hot thumb.
+  I left the rules as they are.
