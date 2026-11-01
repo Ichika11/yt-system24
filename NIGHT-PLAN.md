@@ -73,3 +73,11 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
        reach it). Route through the media block where trivially safe; list the rest.
 - [x] 22. z-index inventory: table of every `z-index` with its selector and stacking
        context; flag ties between overlapping layers. Report only.
+- [x] 23. `:has()` cost audit: list `:has()` selectors anchored high in the tree (`ytd-app`,
+       `html`, `body`, `ytd-page-manager`) with descendant-wide arguments, which force
+       re-evaluation on every DOM mutation. Report only.
+- [ ] 24. Magic-number audit: px literals that repeat a value already held by a token
+       (rail width, masthead height, `--s24-hair`/`--s24-ring`, gaps). Report; tokenise only
+       exact, same-meaning matches.
+- [ ] 25. Comment hygiene: TODO/FIXME/XXX markers, commented-out CSS, and version-stamp
+       comments (`(2.6.x)`) that only record history. Report; fix typos in comments only.

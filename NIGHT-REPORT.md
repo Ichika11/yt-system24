@@ -671,3 +671,44 @@ Items 20–22 are done (3 commits). The only template change is a 5-line
 refresh). The property/value lint came back clean. The z-index layering is coherent and
 documented. New live checks (both low risk): the steady loader under OS reduce-motion,
 and whether leftmost-column card menus can slide under the rail.
+
+---
+
+## Run 5 (2026-11-01, ~06:00): items 23–25 added and done
+
+All 22 items were already ticked, so three new static items went on the end of the backlog.
+
+## 23. `:has()` cost audit: report only, no changes
+
+There are 62 `:has(` occurrences. I grouped them by the compound they hang off, because
+that compound is what the browser re-checks when something inside it changes.
+
+- **Root-anchored (2):**
+  - `html:not(:has(ytd-browse:not([hidden]) ytd-feed-filter-chip-bar-renderer #chips-wrapper))`
+    (~321). This is the only `:has` on `<html>`, and its argument is a 3-step descendant chain.
+    Chromium and Firefox (121+) narrow `:has` invalidation by the tag, id and attribute names
+    in the argument. So this one re-runs only when a `ytd-browse` toggles `[hidden]` or a
+    chip bar / `#chips-wrapper` is inserted or removed, which is page navigation, not scroll.
+    Acceptable. It's load-bearing (it closes the masthead box on chip-less pages), so it stays.
+  - `ytd-app:has(tp-yt-app-drawer[opened] #contentContainer:hover)::before` (~3907, drawer
+    art border). This is the only **hover-driven** `:has` on the app root. Every pointer
+    enter/leave over the open drawer re-matches `ytd-app`. The subject is a pseudo with only
+    `border-color`, so the restyle is small, but it is the most expensive-*shaped* selector in
+    the file. **Needs live check:** DevTools › Performance, hover over the open drawer, and
+    look at "Recalculate Style" cost. There's no `:has`-free rewrite, because the
+    art lives on `ytd-app::before`, outside the drawer.
+- **`ytd-app:has(ytd-mini-guide-renderer:not([hidden]))` (3) and
+  `ytd-app:has(tp-yt-app-drawer[opened])` (8):** these key off a single attribute toggle.
+  Several have descendant tails (`… ytd-watch-flexy #columns`, `… #chips-wrapper`), so a
+  toggle invalidates a subtree, but only on rail show/hide or drawer open/close. Fine.
+- **Page-level:** `ytd-browse:not(:has(ytd-tabbed-page-header))` (×4, ~1092–1112). These re-run
+  only when a tabbed header is inserted or removed. Fine.
+- **Card-level, broad argument:** the nested-card ring kill (~1555–1571), where
+  `:is(11 card types):has(:is(the same 11))::after`. It's evaluated per card subtree, so every
+  infinite-scroll batch runs it on the new cards. It's the costliest per-card selector, but
+  the comment above it documents it as load-bearing (no double rings). It stays.
+- **Focus twins (~45):** `X:has(:focus-visible)` on rows, buttons and cards. Focus moves
+  invalidate only the focused element's ancestor chain, so these are cheap and have nothing to act on.
+
+Nothing changed. No `:has()` sits on `body` or `ytd-page-manager`, and no argument is a
+bare universal (`:has(*)`).
