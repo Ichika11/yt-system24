@@ -79,5 +79,5 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 - [x] 24. Magic-number audit: px literals that repeat a value already held by a token
        (rail width, masthead height, `--s24-hair`/`--s24-ring`, gaps). Report; tokenise only
        exact, same-meaning matches.
-- [ ] 25. Comment hygiene: TODO/FIXME/XXX markers, commented-out CSS, and version-stamp
+- [x] 25. Comment hygiene: TODO/FIXME/XXX markers, commented-out CSS, and version-stamp
        comments (`(2.6.x)`) that only record history. Report; fix typos in comments only.

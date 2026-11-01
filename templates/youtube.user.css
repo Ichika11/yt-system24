@@ -43,8 +43,8 @@
    §11   2245–2579  PLAYER
    §12   2580–2820  CHANNEL PAGES
    §13   2821–3591  SECONDARY PAGES — search, shorts, settings, live chat
-   §14   3592–3842  YOUTUBE MUSIC (music.youtube.com)
-   §15   3843–3974  BRANDING — logo swap, drawer filler
+   §14   3592–3844  YOUTUBE MUSIC (music.youtube.com)
+   §15   3845–3976  BRANDING — logo swap, drawer filler
    ── end of section map (tools/section-map.py) ── */
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -3593,6 +3593,8 @@ yt-live-chat-paid-message-renderer, yt-live-chat-membership-item-renderer {{
    14. YOUTUBE MUSIC (music.youtube.com)
    A different app with its own element family and its own token set — none
    of the ytd-* rules above reach it. Tokens first, then the box grammar.
+   INERT since 2.6.64: music.youtube.com is not in @-moz-document (see the
+   note at the top of the file). Kept as the starting point, not shipped.
    ══════════════════════════════════════════════════════════════════════════ */
 
 ytmusic-app, ytmusic-app-layout, html[dir] ytmusic-app {{

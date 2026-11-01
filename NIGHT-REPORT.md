@@ -742,3 +742,37 @@ were already done in item 3.)
   narrow-viewport layout, which is a design decision, so they're left as they are.
 
 `build.py --check` OK. Line counts are unchanged, so the section map is still accurate.
+
+## 25. Comment hygiene: +2 comment lines in §14, section map refreshed
+
+- **TODO/FIXME/XXX/HACK markers:** none.
+- **Commented-out CSS:** none. No comment block contains a `selector {{ prop: value; }}` or
+  bare `prop: value;` line.
+- **Typos:** hunspell/aspell have no English dictionary installed on this machine, so I ran a
+  doubled-word scan and a common-misspelling list over every comment instead. Both came
+  back clean. A real spell-check pass would need `hunspell-en_us` or `aspell-en` installed.
+- **Version-stamp comments (13):** the history notes at ~14/21 (dropped domains), ~1358,
+  ~1382, ~1468, ~1851–1859 (ring/preview history), ~2920, ~2993, ~3126 and ~3951. Every one
+  of them records *why not* to retry something ("2.5.0/2.5.1 broke feed cards by…",
+  "chased across 2.6.46-2.6.48 against a stale Stylus cache"). That's the
+  "measure, don't guess" record DEVELOPING.md › Debugging relies on, so all of them stay.
+  None is pure changelog noise.
+- **Fixed: §14 header didn't say it was inert.** The file header (~14) says
+  music.youtube.com was unmatched in 2.6.64 and that §14 "is inert", but the §14 box itself
+  (~3593) and the section map both read as if YT Music were themed. I added 2 lines to the
+  §14 header: "INERT since 2.6.64 … kept as the starting point, not shipped." This is comment-only.
+  `tools/section-map.py` refreshed §14/§15 (+2 lines). The map label still says
+  "(music.youtube.com)" because it comes from the header title line, which I left alone.
+- Noted earlier (item 19) and still open: the stale specificity numbers in the player comment
+  at ~2252. That's an owner call.
+
+`build.py --check` OK, `section-map.py --check` OK.
+
+### Run 5 summary
+
+Items 23–25 are done (3 commits). Template changes: one value-preserving tokenisation
+(`max-width: var(--s24-searchthumb)` on search playlist thumbnails) and a 2-line "inert"
+note in the §14 header. The `:has()` audit found only one expensive-shaped selector, the
+hover-driven drawer-art border on `ytd-app`. It needs a live Performance check, and the
+other 61 are fine. New owner call: whether the 12px paddings and margins should track
+`--s24-gap` (which drops to 8px under the responsive breakpoint).
