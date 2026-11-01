@@ -832,3 +832,11 @@ gradients).
   3. Wrap the standard pair in `@supports not selector(::-webkit-scrollbar)` so
      Chromium keeps the hover-hot thumb.
   I left the rules as they are.
+
+### Run 6 summary
+
+Items 26–28 are done (3 commits). There are **no template changes** this run, and
+`build.py --check` passes. New owner calls:
+1. Chromium probably ignores the `::-webkit-scrollbar` rules, because the
+   `* {{ scrollbar-color }}` rule is there (item 28).
+2. `build.py` treats any argument other than `--check` as "write dist" (run 6 note).
