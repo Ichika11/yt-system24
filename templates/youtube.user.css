@@ -2838,7 +2838,7 @@ ytd-search ytd-video-renderer :is(.text-wrapper, #meta, #snippet,
 }}
 ytd-search ytd-video-renderer {{ align-items: flex-start !important; }}
 ytd-search :is(ytd-video-renderer ytd-thumbnail, ytd-playlist-renderer ytd-playlist-thumbnail) {{
-  max-width: 360px !important;
+  max-width: var(--s24-searchthumb) !important;
   min-width: 240px !important;
   flex: none !important;
 }}

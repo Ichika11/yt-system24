@@ -712,3 +712,33 @@ that compound is what the browser re-checks when something inside it changes.
 
 Nothing changed. No `:has()` sits on `body` or `ytd-page-manager`, and no argument is a
 bare universal (`:has(*)`).
+
+## 24. Magic-number audit: 1 line tokenised, rest listed
+
+I scanned every px literal outside the token block against the distinctive token values:
+rail 73, drawer 240, bar 56, head 58, top 70, inset 85, push 252, chip 36, next-w 204,
+searchthumb 360, strip-open 260, pad 16, and gap 12. (1px/2px border and ring widths
+were already done in item 3.)
+
+- **Changed (value-preserving):** `ytd-search :is(… ytd-thumbnail, … ytd-playlist-thumbnail)`
+  `max-width: 360px` became `var(--s24-searchthumb)` (~2841). The token's own comment says
+  "search-row thumbnail width", and the video-row arm of this rule is already pinned
+  to the token at ~2881. So the playlist-row arm now follows the knob too. The token is
+  defined once, in `:root`, and no flavour or media block overrides it.
+- **No literal copies** of 73/58/70/85/252/204 exist. Rail, head, top, inset and push are
+  token-only, as they should be.
+- **Same number, different meaning (left alone):**
+  - `min-width: 240px` on search thumbnails (~2842) is a thumbnail floor. It isn't the drawer width.
+  - `max-width: 260px` on the channel-search `#form` (~2757) has nothing to do with
+    `--s24-strip-open`.
+  - `36px` logo glyph (~3855) is not the chip height. `min-width: 56px` on watch action
+    buttons (~3943) is not the bar height.
+  - `16px` paddings in the search/settings rows (~3298–3383) are row-internal, not `--s24-pad`.
+- **Owner call (not changed):** the `12px` literals could be `--s24-gap`, but none of them
+  provably means "gap". They are the chip-arrow margins (~384/385), the watch-metadata and
+  comment paddings (~1984, 2015/2016), and the search expander `padding-top` (~2913). Note
+  that the responsive block (~680) drops `--s24-gap` to 8px and `--s24-pad` to 12px. If these
+  12px values should shrink with it, they need a token. Tokenising them would change the
+  narrow-viewport layout, which is a design decision, so they're left as they are.
+
+`build.py --check` OK. Line counts are unchanged, so the section map is still accurate.

@@ -76,7 +76,7 @@ The live theme (`~/yt-system24`, branch `main`) is NOT touched — owner reviews
 - [x] 23. `:has()` cost audit: list `:has()` selectors anchored high in the tree (`ytd-app`,
        `html`, `body`, `ytd-page-manager`) with descendant-wide arguments, which force
        re-evaluation on every DOM mutation. Report only.
-- [ ] 24. Magic-number audit: px literals that repeat a value already held by a token
+- [x] 24. Magic-number audit: px literals that repeat a value already held by a token
        (rail width, masthead height, `--s24-hair`/`--s24-ring`, gaps). Report; tokenise only
        exact, same-meaning matches.
 - [ ] 25. Comment hygiene: TODO/FIXME/XXX markers, commented-out CSS, and version-stamp
