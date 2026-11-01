@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube VideoTint
 // @namespace    ichika
-// @version      1.10
+// @version      1.11
 // @description  Retint the YouTube Pywal theme from the current video's thumbnail — or, on channel pages, from the channel's banner + avatar; sync YouTube's native dark mode to palette luminance; tint the "Next" tooltip from the upcoming video's thumbnail
 // @match        https://www.youtube.com/*
 // @grant        GM_registerMenuCommand
