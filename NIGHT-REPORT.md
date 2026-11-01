@@ -797,3 +797,16 @@ own longhands in the same block. **There are 0 hits.** 61 blocks have the safe
 order (shorthand first, then longhand override). No `all:` resets anywhere.
 Not covered: resets across separate rules with the same selector, where the
 cascade decides by specificity and order. Item 2 already covered those.
+
+## 27. `var()` fallback drift: clean, no changes
+
+Only 2 `var()` calls in the template take a fallback, outside the `--yt-spec-*` family.
+Neither token is defined in §1, and both fallbacks are deliberate:
+- `content: var(--s24-label, "")` (631). The per-page `--s24-label` values are set at
+  647–657. The empty fallback covers a page subtype with no label. Correct.
+- `color: var(--yt-next-ink, var(--yt-text))` (2540). videotint.user.js sets
+  `--yt-next-ink` inline. The rule only matches `[data-s24-tint]`, and the script sets
+  that in the same tick as both custom properties (`tintNextTooltip`). `clearTint` removes
+  all three together. The contract is consistent.
+`--yt-next-tint` (2539) has no fallback, but it can't be unset while the selector
+matches, so it needs no fallback.
