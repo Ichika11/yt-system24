@@ -68,7 +68,9 @@ stylus would auto-update over your palette. let pywal be what updates that
 copy.
 
 there's no light/dark switch and nothing reads your system theme — light mode
-just means light colours. ### windows
+just means light colours.
+
+### windows
 
 pywal runs on windows too, and stylus live-reloads a userstyle installed from a
 `file://` url — so wallpaper-driven theming works there, it just needs

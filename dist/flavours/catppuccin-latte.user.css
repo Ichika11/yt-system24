@@ -1,8 +1,8 @@
 /* ==UserStyle==
 @name           YouTube system24 — Catppuccin Latte
 @namespace      ichika
-@version        2.6.65
-@description    TUI/terminal-styled YouTube in the system24 grammar, re-themed from the desktop wallpaper by pywal. Covers youtube.com, YouTube Music and Shorts. Inspired by refact0r's system24 for Discord.
+@version        2.6.73
+@description    TUI/terminal-styled YouTube in the system24 grammar, re-themed from the desktop wallpaper by pywal. Covers youtube.com, including Shorts. Inspired by refact0r's system24 for Discord.
 @author         ichika
 @license        MIT
 @homepageURL    https://github.com/Ichika11/yt-system24
@@ -26,6 +26,27 @@
    panels stand down anyway. A mobile version would be a separate stylesheet
    sharing only the palette. */
 @-moz-document domain("www.youtube.com") {
+
+/* ── SECTION MAP ──────────────────────────────────────────────────────────
+   Line ranges of every numbered section. Generated — refresh with
+   `python3 tools/section-map.py` after edits (build.py does not).
+
+   §1      50–200   TOKENS
+   §2     201–296   GLOBAL RESET
+   §3     297–521   LAYOUT SHELL — masthead, chip bar, mini-guide rail
+   §4     522–670   PANELS — the box grammar
+   §5     671–740   RESPONSIVE
+   §6     741–960   CONTROLS — buttons, chips, icons, inputs
+   §7     961–1228  MENUS, DROPDOWNS, DIALOGS
+   §8    1229–1345  GUIDE — mini rail + drawer
+   §9    1346–1967  FEED CARDS — legacy renderers AND the lockup migration
+   §10   1968–2244  WATCH PAGE
+   §11   2245–2579  PLAYER
+   §12   2580–2820  CHANNEL PAGES
+   §13   2821–3591  SECONDARY PAGES — search, shorts, settings, live chat
+   §14   3592–3844  YOUTUBE MUSIC (music.youtube.com)
+   §15   3845–3976  BRANDING — logo swap, drawer filler
+   ── end of section map (tools/section-map.py) ── */
 
 /* ══════════════════════════════════════════════════════════════════════════
    1. TOKENS
@@ -97,8 +118,8 @@
   --s24-bar:    56px;   /* masthead / chip-bar row height                   */
   --s24-chip:   36px;   /* chip height — the scroll arrows match it         */
   --s24-strip-open: 260px; /* search chapters/summary strip open ceiling —
-                              keep just above real content, see § search   */
-  --s24-searchthumb: 360px; /* search-row thumbnail width (see § search)   */
+                              keep just above real content, see §13 search */
+  --s24-searchthumb: 360px; /* search-row thumbnail width (see §13 search) */
   --s24-rail:   73px;   /* mini-guide column width                          */
   --s24-drawer: 240px;  /* open guide drawer width                          */
 
@@ -449,7 +470,10 @@ ytd-feed-filter-chip-bar-renderer
 ytd-feed-filter-chip-bar-renderer
   :is(#left-arrow-button, #right-arrow-button):hover,
 ytd-feed-filter-chip-bar-renderer
-  :is(#left-arrow-button, #right-arrow-button):focus-visible {
+  :is(#left-arrow-button, #right-arrow-button):focus-visible,
+/* keyboard: the inner #button is the focused element, not the wrapper */
+ytd-feed-filter-chip-bar-renderer
+  :is(#left-arrow-button, #right-arrow-button):has(:focus-visible) {
   background: transparent !important;
   border-color: var(--yt-hot) !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
@@ -457,6 +481,9 @@ ytd-feed-filter-chip-bar-renderer
 }
 ytd-feed-filter-chip-bar-renderer
   :is(#left-arrow-button, #right-arrow-button):is(:hover, :focus-visible)
+  :is(yt-icon, svg),
+ytd-feed-filter-chip-bar-renderer
+  :is(#left-arrow-button, #right-arrow-button):has(:focus-visible)
   :is(yt-icon, svg) {
   color: var(--yt-hot) !important;
   fill:  var(--yt-hot) !important;
@@ -804,19 +831,25 @@ ytd-masthead yt-icon-button:is(:hover, :focus-visible) yt-icon,
 ytd-masthead button:is(:hover, :focus-visible) yt-icon,
 ytd-masthead button:is(:hover, :focus-visible) svg,
 ytd-menu-renderer yt-icon-button:is(:hover, :focus-visible) yt-icon,
+yt-icon-button:has(:focus-visible) :is(yt-icon, svg),  /* keyboard: inner #button is focused */
 ytd-masthead .yt-spec-button-shape-next:is(:hover, :focus-visible) yt-icon,
 ytd-masthead .yt-spec-button-shape-next:is(:hover, :focus-visible) yt-icon-shape,
 ytd-masthead .yt-spec-button-shape-next:is(:hover, :focus-visible) svg,
+/* camelCase twin — the button surface rule above already matches both names */
+ytd-masthead :is(a, button)[class*="ytSpecButtonShapeNext"]:is(:hover, :focus-visible) :is(yt-icon, yt-icon-shape, svg),
 .ytSearchboxComponentSearchButton:is(:hover, :focus-visible) :is(yt-icon, svg),
 .ytSearchboxComponentVoiceSearchButton:is(:hover, :focus-visible) :is(yt-icon, svg) {
   color: var(--yt-hot) !important;
   fill:  var(--yt-hot) !important;
 }
 yt-icon-button:is(:hover, :focus-visible) svg *,
+yt-icon-button:has(:focus-visible) svg *,  /* keyboard twin of the glyph rule above */
 ytd-masthead button:is(:hover, :focus-visible) svg * { fill: currentColor !important; }
 /* the grey hover disc on bell/create is drawn on ::before/::after */
 ytd-masthead .yt-spec-button-shape-next::before,
-ytd-masthead .yt-spec-button-shape-next::after {
+ytd-masthead .yt-spec-button-shape-next::after,
+ytd-masthead :is(a, button)[class*="ytSpecButtonShapeNext"]::before,
+ytd-masthead :is(a, button)[class*="ytSpecButtonShapeNext"]::after {
   display: none !important;
   background: transparent !important;
 }
@@ -895,7 +928,12 @@ ytd-notification-topbar-button-renderer button#button,
 }
 ytd-notification-topbar-button-renderer:is(:hover, :focus-visible) button#button,
 #voice-search-button:is(:hover, :focus-visible) button#button,
-.ytSearchboxComponentVoiceSearchButton:is(:hover, :focus-visible) {
+.ytSearchboxComponentVoiceSearchButton:is(:hover, :focus-visible),
+/* keyboard focus: the host is never the focused element, the inner button is,
+   so the host :focus-visible above cannot match on its own. Same box, recoloured;
+   nothing is added on top of it. */
+ytd-notification-topbar-button-renderer button#button:focus-visible,
+#voice-search-button button#button:focus-visible {
   border-color: var(--yt-hot) !important;
   color: var(--yt-hot) !important;
 }
@@ -961,8 +999,8 @@ tp-yt-paper-item,
   color: var(--yt-text) !important;
   transition: color var(--s24-motion) !important;
 }
-ytd-menu-service-item-renderer:is(:hover, :focus-visible),
-ytd-menu-navigation-item-renderer:is(:hover, :focus-visible),
+ytd-menu-service-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)),
+ytd-menu-navigation-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)),
 ytd-menu-popup-renderer tp-yt-paper-item:is(:hover, :focus-visible),
 tp-yt-paper-listbox > tp-yt-paper-item:is(:hover, :focus-visible) {
   background: transparent !important;
@@ -970,8 +1008,8 @@ tp-yt-paper-listbox > tp-yt-paper-item:is(:hover, :focus-visible) {
   outline-offset: calc(var(--s24-ring) * -1) !important;
 }
 /* the row wrapper wears the ring; its inner paper-item must not draw a second */
-ytd-menu-service-item-renderer:is(:hover, :focus-visible) tp-yt-paper-item,
-ytd-menu-navigation-item-renderer:is(:hover, :focus-visible) tp-yt-paper-item {
+ytd-menu-service-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)) tp-yt-paper-item,
+ytd-menu-navigation-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)) tp-yt-paper-item {
   outline: none !important;
   background: transparent !important;
 }
@@ -998,12 +1036,12 @@ tp-yt-paper-listbox#items.ytd-menu-popup-renderer {
   outline: 0 !important;
   background: transparent !important;
 }
-ytd-menu-service-item-renderer:is(:hover, :focus-visible) :is(tp-yt-paper-item, yt-formatted-string, yt-icon),
-ytd-menu-navigation-item-renderer:is(:hover, :focus-visible) :is(tp-yt-paper-item, yt-formatted-string, yt-icon),
+ytd-menu-service-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)) :is(tp-yt-paper-item, yt-formatted-string, yt-icon),
+ytd-menu-navigation-item-renderer:is(:hover, :focus-visible, :has(:focus-visible)) :is(tp-yt-paper-item, yt-formatted-string, yt-icon),
 [class*="ytListItemViewModel"]:is(:hover, :focus-visible) :is(span, yt-icon, svg) {
   color: var(--yt-hot) !important;
 }
-ytd-menu-popup-renderer :is(yt-icon, .yt-icon-shape, yt-icon-button):is(:hover, :focus-visible) {
+ytd-menu-popup-renderer :is(yt-icon, yt-icon-shape, .yt-icon-shape, yt-icon-button):is(:hover, :focus-visible) {
   background: transparent !important;
 }
 
@@ -1018,14 +1056,14 @@ ytd-compact-link-renderer {
   margin: 0 !important;
   transition: outline-color var(--s24-motion) !important;
 }
-ytd-compact-link-renderer:is(:hover, :focus-visible) {
+ytd-compact-link-renderer:is(:hover, :focus-visible, :has(:focus-visible)) {
   background: transparent !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
   position: relative !important;
   z-index: 1 !important;          /* ring sits above the next row's border */
 }
-ytd-compact-link-renderer:is(:hover, :focus-visible) :is(yt-formatted-string, yt-icon, .title) {
+ytd-compact-link-renderer:is(:hover, :focus-visible, :has(:focus-visible)) :is(yt-formatted-string, yt-icon, .title) {
   color: var(--yt-hot) !important;
 }
 ytd-multi-page-menu-section-renderer,
@@ -1132,7 +1170,8 @@ ytd-notification-renderer {
   margin: 6px !important;
   transition: border-color var(--s24-motion) !important;
 }
-ytd-notification-renderer:hover {
+ytd-notification-renderer:hover,
+ytd-notification-renderer:has(:focus-visible) {
   border-color: var(--yt-hot) !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -1202,6 +1241,7 @@ ytd-mini-guide-entry-renderer {
   transition: outline-color var(--s24-motion) !important;
 }
 ytd-mini-guide-entry-renderer:is(:hover, :focus-visible),
+ytd-mini-guide-entry-renderer:has(:focus-visible),  /* keyboard: inner a#endpoint */
 ytd-mini-guide-entry-renderer[active] {
   background: transparent !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
@@ -1222,15 +1262,18 @@ ytd-mini-guide-entry-renderer:hover * {
   background-image: none !important;
 }
 ytd-mini-guide-entry-renderer:is(:hover, :focus-visible) :is(yt-icon, .title),
+ytd-mini-guide-entry-renderer:has(:focus-visible) :is(yt-icon, .title),
 ytd-mini-guide-entry-renderer[active] yt-icon,
-ytd-guide-entry-renderer:is(:hover, :focus-visible) yt-icon {
+ytd-guide-entry-renderer:is(:hover, :focus-visible) yt-icon,
+ytd-guide-entry-renderer:has(:focus-visible) yt-icon {
   color: var(--yt-hot) !important;
 }
 
 /* hamburger */
 #guide-button:is(:hover, :focus-visible),
 ytd-masthead #guide-button:is(:hover, :focus-visible),
-#guide-button yt-icon-button:is(:hover, :focus-visible) {
+#guide-button yt-icon-button:is(:hover, :focus-visible),
+#guide-button:has(:focus-visible) {
   background: transparent !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -1294,7 +1337,8 @@ ytd-guide-entry-renderer[active]:not(:hover) :is(tp-yt-paper-item, a#endpoint) {
   outline: 0 !important;
   background: transparent !important;
 }
-ytd-guide-section-renderer ytd-guide-entry-renderer:is(:hover, :focus-visible) {
+ytd-guide-section-renderer ytd-guide-entry-renderer:is(:hover, :focus-visible),
+ytd-guide-section-renderer ytd-guide-entry-renderer:has(:focus-visible) {
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
   background: transparent !important;
@@ -1760,7 +1804,7 @@ ytd-thumbnail-overlay-toggle-button-renderer {
    hardcoded 3px. */
 .ytLockupMetadataViewModelMenuButton { right: 10px !important; }
 yt-lockup-metadata-view-model.ytLockupMetadataViewModelHost {
-  padding-left: calc(var(--s24-ring) + 1px) !important;
+  padding-left: calc(var(--s24-ring) + var(--s24-hair)) !important;
   padding-right: 48px !important;
   box-sizing: border-box !important;
 }
@@ -1916,6 +1960,11 @@ tp-yt-paper-spinner::after, tp-yt-paper-spinner-lite::after {
   color: var(--yt-hot);
   animation: s24-blink 0.9s steps(1) infinite;
 }
+/* the blink has a literal duration, so the :root token switch above can't reach
+   it; reduced-motion gets a steady block cursor instead */
+@media (prefers-reduced-motion: reduce) {
+  tp-yt-paper-spinner::after, tp-yt-paper-spinner-lite::after { animation: none; }
+}
 
 /* ══════════════════════════════════════════════════════════════════════════
    10. WATCH PAGE
@@ -2025,7 +2074,9 @@ ytd-macro-markers-list-item-renderer {
   transition: border-color var(--s24-motion) !important;
 }
 ytd-transcript-segment-renderer:hover,
-ytd-macro-markers-list-item-renderer:hover {
+ytd-macro-markers-list-item-renderer:hover,
+ytd-transcript-segment-renderer:has(:focus-visible),
+ytd-macro-markers-list-item-renderer:has(:focus-visible) {
   border-color: var(--yt-hot) !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -2081,7 +2132,8 @@ ytd-playlist-panel-video-renderer {
   width: 100% !important;
   transition: border-color var(--s24-motion) !important;
 }
-ytd-playlist-panel-video-renderer:hover {
+ytd-playlist-panel-video-renderer:hover,
+ytd-playlist-panel-video-renderer:has(:focus-visible) {
   border-color: var(--yt-hot-lime) !important;
   outline: var(--s24-ring) solid var(--yt-hot-lime) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -2136,6 +2188,8 @@ ytd-watch-next-secondary-results-renderer:hover {
 }
 #secondary :is(ytd-compact-video-renderer, ytd-compact-radio-renderer,
                ytd-compact-playlist-renderer):hover #dismissible,
+#secondary :is(ytd-compact-video-renderer, ytd-compact-radio-renderer,
+               ytd-compact-playlist-renderer):has(:focus-visible) #dismissible,
 #secondary :is(ytd-compact-video-renderer, ytd-compact-radio-renderer,
                ytd-compact-playlist-renderer) ytd-thumbnail:hover yt-img-shadow {
   border-color: var(--yt-hot-rose) !important;
@@ -2285,6 +2339,17 @@ ytd-miniplayer, ytd-miniplayer #container {
   outline-offset: calc(var(--s24-ring) * -1) !important;
   background: transparent !important;
 }
+/* keyboard focus: the same ring as hover. Must stay ABOVE the "inner layers"
+   block below: at equal specificity that block wins for the buttons inside
+   .ytp-volume-area, so the mute button stays boxless and the ring lands on
+   the whole volume area instead (one box, not two). */
+:is(#movie_player, #shorts-player, #c4-player) .ytp-chrome-controls button:focus-visible,
+:is(#movie_player, #shorts-player, #c4-player) .ytp-chrome-controls a.ytp-button:focus-visible,
+:is(#movie_player, #shorts-player, #c4-player) .ytp-volume-area:has(:focus-visible) {
+  outline: var(--s24-ring) solid var(--yt-hot) !important;
+  outline-offset: calc(var(--s24-ring) * -1) !important;
+  background: transparent !important;
+}
 /* inner layers never nest a second box */
 :is(#movie_player, #shorts-player, #c4-player) .ytp-time-wrapper:hover :is(.ytp-time-display, .ytp-time-contents),
 :is(#movie_player, #shorts-player, #c4-player) :is(.ytp-time-display, .ytp-time-contents):hover,
@@ -2429,7 +2494,8 @@ ytd-miniplayer, ytd-miniplayer #container {
   border: var(--s24-hair) solid var(--yt-line) !important;
   color: var(--yt-text) !important;
 }
-.ytp-menuitem:hover {
+.ytp-menuitem:hover,
+.ytp-menuitem:focus-visible {
   background: transparent !important;
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
@@ -2507,7 +2573,7 @@ ytd-miniplayer, ytd-miniplayer #container {
   box-sizing: border-box !important;
   padding: 5px 8px !important;
 }
-.ytp-ce-element, .ytp-ce-covering-overlay, .ytp-videowall-still {
+.ytp-ce-element, .ytp-ce-covering-overlay, .ytp-videowall-still, [class^="ytp-modern-videowall-still"] {
   border-radius: 0 !important;
 }
 #cinematics, .ytp-cinematics-container { filter: saturate(1.1) !important; }
@@ -2773,7 +2839,7 @@ ytd-search ytd-video-renderer :is(.text-wrapper, #meta, #snippet,
 }
 ytd-search ytd-video-renderer { align-items: flex-start !important; }
 ytd-search :is(ytd-video-renderer ytd-thumbnail, ytd-playlist-renderer ytd-playlist-thumbnail) {
-  max-width: 360px !important;
+  max-width: var(--s24-searchthumb) !important;
   min-width: 240px !important;
   flex: none !important;
 }
@@ -3035,6 +3101,8 @@ ytd-search ytd-expandable-metadata-renderer :is(#expand, #collapse)
   display: none !important;
 }
 ytd-search ytd-expandable-metadata-renderer :is(#expand, #collapse):hover
+  :is(yt-icon, svg),
+ytd-search ytd-expandable-metadata-renderer :is(#expand, #collapse):has(:focus-visible)
   :is(yt-icon, svg) {
   color: var(--yt-hot) !important;
   fill:  var(--yt-hot) !important;
@@ -3143,7 +3211,8 @@ ytd-shorts :is(#actions, ytd-like-button-renderer, #menu) button,
   border: var(--s24-hair) solid var(--yt-line) !important;
   color: var(--yt-text) !important;
 }
-ytd-shorts :is(#actions, #menu) button:hover {
+ytd-shorts :is(#actions, #menu) button:hover,
+ytd-shorts :is(#actions, #menu) button:focus-visible {
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
 }
@@ -3165,7 +3234,7 @@ ytd-shorts :is(#navigation-button-down, #navigation-button-up) button {
    the kebab is absolutely positioned against the right edge (it overlaps the
    174px text column, so it is out of flow) and does not move with it. */
 [class~="shortsLockupViewModelHostOutsideMetadata"] {
-  padding-left: calc(var(--s24-ring) + 1px) !important;
+  padding-left: calc(var(--s24-ring) + var(--s24-hair)) !important;
   box-sizing: border-box !important;
 }
 
@@ -3478,7 +3547,8 @@ ytd-two-column-browse-results-renderer #primary ytd-section-list-renderer {
   color: var(--yt-text) !important;
 }
 ytd-settings-sidebar-renderer a[selected],
-ytd-settings-sidebar-renderer a:hover {
+ytd-settings-sidebar-renderer a:hover,
+ytd-settings-sidebar-renderer a:focus-visible {
   color: var(--yt-hot) !important;
   background: transparent !important;
 }
@@ -3524,6 +3594,8 @@ yt-live-chat-paid-message-renderer, yt-live-chat-membership-item-renderer {
    14. YOUTUBE MUSIC (music.youtube.com)
    A different app with its own element family and its own token set — none
    of the ytd-* rules above reach it. Tokens first, then the box grammar.
+   INERT since 2.6.64: music.youtube.com is not in @-moz-document (see the
+   note at the top of the file). Kept as the starting point, not shipped.
    ══════════════════════════════════════════════════════════════════════════ */
 
 ytmusic-app, ytmusic-app-layout, html[dir] ytmusic-app {
@@ -3729,7 +3801,7 @@ ytmusic-player-bar yt-icon-button {
   background: transparent !important;
 }
 ytmusic-player-bar tp-yt-paper-icon-button:is(:hover, :focus-visible),
-ytmusic-player-bar yt-icon-button:is(:hover, :focus-visible) {
+ytmusic-player-bar yt-icon-button:is(:hover, :focus-visible, :has(:focus-visible)) {
   color: var(--yt-hot) !important;
   background: transparent !important;
 }
@@ -3838,4 +3910,68 @@ ytd-app:has(tp-yt-app-drawer[opened])::before {
 ytd-app:has(tp-yt-app-drawer[opened] #contentContainer:hover)::before {
   border-color: var(--yt-hot);
 }
+}
+
+/* ── watch-actions-bar: one fused bar, wide icon buttons, 12px right inset ── */
+ytd-watch-metadata #actions ytd-menu-renderer,
+ytd-watch-metadata #actions #top-level-buttons-computed,
+ytd-watch-metadata #actions #flexible-item-buttons {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  margin: 0 !important;
+}
+/* right inset: nothing in the chain may push past the box padding */
+ytd-watch-metadata #top-row,
+ytd-watch-metadata #actions,
+ytd-watch-metadata #actions-inner,
+ytd-watch-metadata #actions #menu {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+/* every wrapper flush (no descendant-only assumptions, YT nests these freely) */
+ytd-watch-metadata #actions :is(
+  yt-button-shape, #button-shape, yt-button-view-model, button-view-model,
+  toggle-button-view-model, ytd-button-renderer, ytd-download-button-renderer,
+  segmented-like-dislike-button-view-model, like-button-view-model, dislike-button-view-model
+) {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+/* the buttons themselves: class-agnostic (YT moved to camelCase classes) */
+ytd-watch-metadata #actions button {
+  margin: 0 0 0 -1px !important;
+  border-radius: 0 !important;
+  width: auto !important;
+  min-width: 56px !important;
+  justify-content: center !important;
+}
+ytd-watch-metadata #actions button:is(:hover, :focus-visible) {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* right inset = avatar inset (13px). Measured 2.6.70: ytd-menu-renderer
+   overflows the box by 3px and carries 8px padding-right, so the last button
+   sat 5px from the edge. Shift the bar visually; translate = no layout fight. */
+ytd-watch-metadata #actions ytd-menu-renderer {
+  transform: translateX(-8px) !important;
+}
+
+/* ── player-popups-sharp: right-click menu + settings popups, no rounding ── */
+.ytp-popup,
+.ytp-contextmenu,
+.ytp-settings-menu,
+.ytp-contextmenu .ytp-panel,
+.ytp-contextmenu .ytp-panel-menu,
+.ytp-settings-menu .ytp-panel,
+.ytp-settings-menu .ytp-panel-menu,
+.ytp-menuitem,
+.ytp-menuitem-toggle-checkbox {
+  border-radius: 0 !important;
+}
+.ytp-contextmenu {
+  background: var(--yt-panel) !important;
+  border: var(--s24-hair) solid var(--yt-line) !important;
+  box-shadow: none !important;
 }

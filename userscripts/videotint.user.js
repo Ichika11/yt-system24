@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube VideoTint
 // @namespace    ichika
-// @version      1.11
+// @version      1.12
 // @description  Retint the YouTube Pywal theme from the current video's thumbnail — or, on channel pages, from the channel's banner + avatar; sync YouTube's native dark mode to palette luminance; tint the "Next" tooltip from the upcoming video's thumbnail
 // @match        https://www.youtube.com/*
 // @grant        GM_registerMenuCommand
@@ -39,7 +39,9 @@
   }
   // YouTube re-asserts the attr on SPA navigation and app boot: re-sync when it does
   new MutationObserver(syncMode).observe(root, {attributes: true, attributeFilter: ['dark']});
-  const clearVars = () => { VARS.forEach(v => root.style.removeProperty(v)); syncMode(); };
+  // bumping tintSeq cancels a retint still awaiting its image: without it, that
+  // tint lands AFTER the clear (left the video, or toggled off, mid-load)
+  const clearVars = () => { tintSeq++; VARS.forEach(v => root.style.removeProperty(v)); syncMode(); };
   // ── image sources per page type ──
   // watch page -> video thumbnail; channel page -> banner + avatar; else -> pywal
   function urlsForPage() {

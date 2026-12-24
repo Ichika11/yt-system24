@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube pywal
 @namespace      ichika
-@version        2.6.72
+@version        2.6.73
 @description    TUI/terminal-styled YouTube in the system24 grammar, re-themed from the desktop wallpaper by pywal. Covers youtube.com, including Shorts. Inspired by refact0r's system24 for Discord.
 @author         ichika
 @license        MIT
@@ -2572,7 +2572,7 @@ ytd-miniplayer, ytd-miniplayer #container {{
   box-sizing: border-box !important;
   padding: 5px 8px !important;
 }}
-.ytp-ce-element, .ytp-ce-covering-overlay, .ytp-videowall-still {{
+.ytp-ce-element, .ytp-ce-covering-overlay, .ytp-videowall-still, [class^="ytp-modern-videowall-still"] {{
   border-radius: 0 !important;
 }}
 #cinematics, .ytp-cinematics-container {{ filter: saturate(1.1) !important; }}
