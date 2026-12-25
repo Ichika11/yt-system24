@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube system24 — Catppuccin Mocha
 @namespace      ichika
-@version        2.6.74
+@version        2.6.79
 @description    TUI/terminal-styled YouTube in the system24 grammar, re-themed from the desktop wallpaper by pywal. Covers youtube.com, including Shorts. Inspired by refact0r's system24 for Discord.
 @author         ichika
 @license        MIT
@@ -36,16 +36,16 @@
    §3     297–521   LAYOUT SHELL — masthead, chip bar, mini-guide rail
    §4     522–670   PANELS — the box grammar
    §5     671–740   RESPONSIVE
-   §6     741–960   CONTROLS — buttons, chips, icons, inputs
-   §7     961–1228  MENUS, DROPDOWNS, DIALOGS
-   §8    1229–1345  GUIDE — mini rail + drawer
-   §9    1346–1967  FEED CARDS — legacy renderers AND the lockup migration
-   §10   1968–2244  WATCH PAGE
-   §11   2245–2579  PLAYER
-   §12   2580–2820  CHANNEL PAGES
-   §13   2821–3591  SECONDARY PAGES — search, shorts, settings, live chat
-   §14   3592–3844  YOUTUBE MUSIC (music.youtube.com)
-   §15   3845–3976  BRANDING — logo swap, drawer filler
+   §6     741–965   CONTROLS — buttons, chips, icons, inputs
+   §7     966–1233  MENUS, DROPDOWNS, DIALOGS
+   §8    1234–1350  GUIDE — mini rail + drawer
+   §9    1351–2021  FEED CARDS — legacy renderers AND the lockup migration
+   §10   2022–2298  WATCH PAGE
+   §11   2299–2633  PLAYER
+   §12   2634–2874  CHANNEL PAGES
+   §13   2875–3645  SECONDARY PAGES — search, shorts, settings, live chat
+   §14   3646–3898  YOUTUBE MUSIC (music.youtube.com)
+   §15   3899–4030  BRANDING — logo swap, drawer filler
    ── end of section map (tools/section-map.py) ── */
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -953,9 +953,14 @@ ytd-notification-topbar-button-renderer .ytSpecIconBadgeShapeBadge {
 
 /* NOTE: 2.x briefly carried a global :focus-visible ring here. 1.8.1 has no
    such rule, and it stacked a second outline onto controls that already own a
-   box (bell, mic, searchbox, menu rows). Removed. Keyboard focus needs to come
-   back before publish, but scoped per-control so it replaces a box rather than
-   adding one. */
+   box (bell, mic, searchbox, menu rows). Removed; rings are per-control. */
+/* Fallback for everything without its own ring (logo, card titles, avatars,
+   channel names): recolours the browser's default blue outline. Zero
+   specificity and NO !important on purpose — any other outline rule, ours or
+   YouTube's, beats it, so it can only replace the default, never stack. */
+:where(:focus-visible) {
+  outline: var(--s24-ring) solid var(--yt-hot);
+}
 /* YouTube's own focus ring, which is a rounded blue blob */
 [class*="FocusRing"], .yt-spec-touch-feedback-shape__focus { display: none !important; }
 
@@ -1419,6 +1424,26 @@ ytd-rich-item-renderer:is(:hover, :has(:focus-visible)) #content.ytd-rich-item-r
   pointer-events: none !important;
   z-index: 60 !important;
 }
+/* 2026-12: YouTube dropped div#content — the lockup is now a direct child of
+   ytd-rich-item-renderer. MEASURED on channel Videos and Shorts tabs: 0 of 78
+   cards had it, and the wrapper is the card's own box (420x292 == 420x292), so
+   the ring goes on the wrapper. The :not() keeps old-layout cards to one ring. */
+ytd-rich-item-renderer:not(:has(> #content)) {
+  position: relative !important;
+}
+ytd-rich-item-renderer:is(:hover, :has(:focus-visible)):not(:has(> #content))::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border: var(--s24-ring) solid var(--yt-hot) !important;
+  pointer-events: none !important;
+  z-index: 60 !important;
+}
+/* Shorts titles sit in an h3 of the same size with overflow:hidden, which clips
+   the fallback focus ring (§6) unless it is drawn inside the link */
+a[class*="hortsLockupViewModelHostOutsideMetadataEndpoint"]:focus-visible {
+  outline-offset: calc(var(--s24-ring) * -1) !important;
+}
 /* the media renderer no longer rings — #content above wraps it */
 ytd-rich-grid-media:hover {
   border-color: transparent !important;
@@ -1790,6 +1815,35 @@ ytd-thumbnail-overlay-toggle-button-renderer {
   background: none !important;
   background-image: none !important;
   opacity: 0 !important;
+}
+
+/* Keyboard only: the glyph-only grammar above is fine under a mouse, but the
+   glyph rules match :focus-visible on the WRAPPER, which never takes focus, so
+   Tab showed nothing at all. The focused button gets a ring and the glyph. :focus-visible is tripled to (0,5,1) to outrank the outline:0 blocks
+   above, (0,3,1) at most; hover still draws no box. */
+:is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-compact-video-renderer,
+    ytd-compact-radio-renderer, ytd-compact-playlist-renderer,
+    ytd-grid-video-renderer, ytd-playlist-panel-video-renderer,
+    ytd-video-renderer, ytd-playlist-renderer, ytd-channel-renderer,
+    ytd-radio-renderer, ytd-reel-item-renderer, ytm-shorts-lockup-view-model,
+    ytm-shorts-lockup-view-model-v2, [class~="shortsLockupViewModelHost"])
+  :is(ytd-menu-renderer, menu-view-model, yt-lockup-metadata-view-model, [class*="Menu"])
+  button:focus-visible:focus-visible:focus-visible {
+  outline: var(--s24-ring) solid var(--yt-hot) !important;
+  outline-offset: calc(var(--s24-ring) * -1) !important;
+  border-radius: 0 !important;
+}
+:is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-compact-video-renderer,
+    ytd-compact-radio-renderer, ytd-compact-playlist-renderer,
+    ytd-grid-video-renderer, ytd-playlist-panel-video-renderer,
+    ytd-video-renderer, ytd-playlist-renderer, ytd-channel-renderer,
+    ytd-radio-renderer, ytd-reel-item-renderer, ytm-shorts-lockup-view-model,
+    ytm-shorts-lockup-view-model-v2, [class~="shortsLockupViewModelHost"])
+  :is(ytd-menu-renderer, menu-view-model, yt-lockup-metadata-view-model, [class*="Menu"])
+  button:focus-visible:focus-visible:focus-visible
+  :is(yt-icon, yt-icon-shape, .yt-icon-shape, svg, svg *) {
+  color: var(--yt-hot) !important;
+  fill:  var(--yt-hot) !important;
 }
 
 /* kebab is absolutely pinned at right:0 — move it with `right`, and reserve
