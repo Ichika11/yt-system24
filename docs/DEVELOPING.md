@@ -45,6 +45,8 @@ template has no such line; pywal is what updates the local copy.
 
 Adding a flavour is six hex values in `tools/flavours.py` — the template only
 consumes `background`, `color0`, `foreground`, `color4`, `color5`, `color6`.
+A light flavour also needs an entry in `MUTED_ALPHA`, or its muted text is too
+faint to read.
 Each flavour needs a distinct `@name`: Stylus keys style identity on
 `@name` + `@namespace`, so same-named builds overwrite each other on install
 instead of sitting side by side.

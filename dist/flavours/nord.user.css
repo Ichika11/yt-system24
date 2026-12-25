@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube system24 — Nord
 @namespace      ichika
-@version        2.6.73
+@version        2.6.74
 @description    TUI/terminal-styled YouTube in the system24 grammar, re-themed from the desktop wallpaper by pywal. Covers youtube.com, including Shorts. Inspired by refact0r's system24 for Discord.
 @author         ichika
 @license        MIT
@@ -102,7 +102,7 @@
   --yt-hot-lime:   #8fbcbb;   /* tier 2 — queue / playlist                 */
   --yt-hot-rose:   #b48ead;   /* tier 3 — comments / sidebar               */
   --yt-text:       #eceff4;
-  --yt-muted:      rgba(236,239,244, 0.55);
+  --yt-muted:      rgba(236,239,244, 0.65);
   --yt-hover-fill: var(--yt-panel);
 
   /* ── knobs ────────────────────────────────────────────────────────────── */

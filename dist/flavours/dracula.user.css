@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube system24 — Dracula
 @namespace      ichika
-@version        2.6.73
+@version        2.6.74
 @description    TUI/terminal-styled YouTube in the system24 grammar, re-themed from the desktop wallpaper by pywal. Covers youtube.com, including Shorts. Inspired by refact0r's system24 for Discord.
 @author         ichika
 @license        MIT
@@ -102,7 +102,7 @@
   --yt-hot-lime:   #8be9fd;   /* tier 2 — queue / playlist                 */
   --yt-hot-rose:   #ff79c6;   /* tier 3 — comments / sidebar               */
   --yt-text:       #f8f8f2;
-  --yt-muted:      rgba(248,248,242, 0.55);
+  --yt-muted:      rgba(248,248,242, 0.65);
   --yt-hover-fill: var(--yt-panel);
 
   /* ── knobs ────────────────────────────────────────────────────────────── */

@@ -46,6 +46,13 @@ TITLES = {
 }
 
 
+# Muted text is the foreground at partial alpha. The template's value clears
+# WCAG 4.5:1 on bg and panel for the dark palettes; light ones wash out faster
+# and need more. Latte only just passes at 0.85, so don't lower it.
+MUTED = "rgba({rgb}, 0.65)"
+MUTED_ALPHA = {"catppuccin-latte": "0.85", "gruvbox-light": "0.75"}
+
+
 class Hex(str):
     """Stands in for pywal's colour object — the template uses .rgb on some."""
 
@@ -72,6 +79,13 @@ def main() -> int:
         if "{{" in out or out.count("{") != out.count("}"):
             print(f"FAIL {slug}: brace mismatch after render")
             return 1
+
+        if slug in MUTED_ALPHA:
+            old = MUTED.format(rgb=Hex(text).rgb)
+            if out.count(old) != 1:
+                print(f"FAIL {slug}: --yt-muted not found; update MUTED to match the template")
+                return 1
+            out = out.replace(old, old.replace("0.65", MUTED_ALPHA[slug]))
 
         title = TITLES[slug]
         out = out.replace("@name           YouTube pywal",

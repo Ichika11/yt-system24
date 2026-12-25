@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube system24 — Catppuccin Latte
 @namespace      ichika
-@version        2.6.73
+@version        2.6.74
 @description    TUI/terminal-styled YouTube in the system24 grammar, re-themed from the desktop wallpaper by pywal. Covers youtube.com, including Shorts. Inspired by refact0r's system24 for Discord.
 @author         ichika
 @license        MIT
@@ -102,7 +102,7 @@
   --yt-hot-lime:   #179299;   /* tier 2 — queue / playlist                 */
   --yt-hot-rose:   #8839ef;   /* tier 3 — comments / sidebar               */
   --yt-text:       #4c4f69;
-  --yt-muted:      rgba(76,79,105, 0.55);
+  --yt-muted:      rgba(76,79,105, 0.85);
   --yt-hover-fill: var(--yt-panel);
 
   /* ── knobs ────────────────────────────────────────────────────────────── */
