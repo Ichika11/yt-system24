@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name           YouTube pywal
 @namespace      ichika
-@version        2.6.79
+@version        2.6.83
 @description    TUI/terminal-styled YouTube in the system24 grammar, re-themed from the desktop wallpaper by pywal. Covers youtube.com, including Shorts. Inspired by refact0r's system24 for Discord.
 @author         ichika
 @license        MIT
@@ -32,19 +32,19 @@
 
    §1      50–200   TOKENS
    §2     201–296   GLOBAL RESET
-   §3     297–521   LAYOUT SHELL — masthead, chip bar, mini-guide rail
-   §4     522–670   PANELS — the box grammar
-   §5     671–740   RESPONSIVE
-   §6     741–965   CONTROLS — buttons, chips, icons, inputs
-   §7     966–1233  MENUS, DROPDOWNS, DIALOGS
-   §8    1234–1350  GUIDE — mini rail + drawer
-   §9    1351–2021  FEED CARDS — legacy renderers AND the lockup migration
-   §10   2022–2298  WATCH PAGE
-   §11   2299–2633  PLAYER
-   §12   2634–2874  CHANNEL PAGES
-   §13   2875–3645  SECONDARY PAGES — search, shorts, settings, live chat
-   §14   3646–3898  YOUTUBE MUSIC (music.youtube.com)
-   §15   3899–4030  BRANDING — logo swap, drawer filler
+   §3     297–523   LAYOUT SHELL — masthead, chip bar, mini-guide rail
+   §4     524–672   PANELS — the box grammar
+   §5     673–742   RESPONSIVE
+   §6     743–977   CONTROLS — buttons, chips, icons, inputs
+   §7     978–1245  MENUS, DROPDOWNS, DIALOGS
+   §8    1246–1373  GUIDE — mini rail + drawer
+   §9    1374–2054  FEED CARDS — legacy renderers AND the lockup migration
+   §10   2055–2331  WATCH PAGE
+   §11   2332–2666  PLAYER
+   §12   2667–2907  CHANNEL PAGES
+   §13   2908–3678  SECONDARY PAGES — search, shorts, settings, live chat
+   §14   3679–3931  YOUTUBE MUSIC (music.youtube.com)
+   §15   3932–4063  BRANDING — logo swap, drawer filler
    ── end of section map (tools/section-map.py) ── */
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -514,10 +514,12 @@ ytd-app:has(ytd-mini-guide-renderer:not([hidden])) ytd-feed-filter-chip-bar-rend
   left: var(--s24-inset) !important;
 }}
 
-/* stacking: masthead (search suggestions live inside it) and the popup layer
-   sit above the chip box (2300) and below the rail (2400) */
+/* stacking: masthead (search suggestions live inside it) sits above the chip
+   box (2300) and below the rail (2400) */
 ytd-app #masthead-container {{ z-index: 2350 !important; }}
-ytd-popup-container       {{ z-index: 2360 !important; }}
+/* above the rail (2400): the rail's own "More" flyout opens over its right edge
+   and was cut off behind it. Still under the drawer (3000). */
+ytd-popup-container       {{ z-index: 2410 !important; }}
 
 /* ══════════════════════════════════════════════════════════════════════════
    4. PANELS — the box grammar
@@ -953,12 +955,22 @@ ytd-notification-topbar-button-renderer .ytSpecIconBadgeShapeBadge {{
 /* NOTE: 2.x briefly carried a global :focus-visible ring here. 1.8.1 has no
    such rule, and it stacked a second outline onto controls that already own a
    box (bell, mic, searchbox, menu rows). Removed; rings are per-control. */
-/* Fallback for everything without its own ring (logo, card titles, avatars,
-   channel names): recolours the browser's default blue outline. Zero
+/* Fallback for everything without its own ring (logo, links outside cards):
+   recolours the browser's default blue outline. Zero
    specificity and NO !important on purpose — any other outline rule, ours or
    YouTube's, beats it, so it can only replace the default, never stack. */
 :where(:focus-visible) {{
   outline: var(--s24-ring) solid var(--yt-hot);
+}}
+/* the few places YouTube forces the browser's blue ring itself, on :focus, so
+   it beat the fallback and also showed on mouse clicks */
+:is(ytd-expander, ytd-comment-replies-renderer, ytd-shared-post-renderer)
+  :is(#more, #less, #more-replies, #less-replies):focus {{
+  outline: 0 !important;
+}}
+:is(ytd-expander, ytd-comment-replies-renderer, ytd-shared-post-renderer)
+  :is(#more, #less, #more-replies, #less-replies):focus:focus-visible {{
+  outline: var(--s24-ring) solid var(--yt-hot) !important;
 }}
 /* YouTube's own focus ring, which is a rounded blue blob */
 [class*="FocusRing"], .yt-spec-touch-feedback-shape__focus {{ display: none !important; }}
@@ -1251,6 +1263,17 @@ ytd-mini-guide-entry-renderer[active] {{
   outline: var(--s24-ring) solid var(--yt-hot) !important;
   outline-offset: calc(var(--s24-ring) * -1) !important;
 }}
+/* YouTube puts its own `outline: auto` on the inner link on :focus, which drew
+   a second, blue ring around the host's */
+ytd-mini-guide-entry-renderer a#endpoint:focus {{
+  outline: 0 !important;
+}}
+/* 2026-12: YouTube renamed [active] to [is-active] and paints the current page
+   as a grey box on ::before plus #brand-rim. No highlight at rest here. */
+ytd-mini-guide-entry-renderer::before,
+ytd-mini-guide-entry-renderer #brand-rim {{
+  display: none !important;
+}}
 /* the fill lives on inner layers YouTube paints for [active]; the ring is the
    only highlight this theme uses */
 /* The fill is div.fill inside yt-interaction — but naming layers has failed
@@ -1335,8 +1358,8 @@ ytd-guide-entry-renderer :is(tp-yt-paper-item, a#endpoint) {{
   border: 0 !important;
   background: transparent !important;
 }}
-/* active gets no highlight at rest — hover is the only state that paints */
-ytd-guide-entry-renderer[active]:not(:hover),
+/* active gets no highlight at rest — hover and keyboard focus paint it */
+ytd-guide-entry-renderer[active]:not(:hover, :has(:focus-visible)),
 ytd-guide-entry-renderer[active]:not(:hover) :is(tp-yt-paper-item, a#endpoint) {{
   outline: 0 !important;
   background: transparent !important;
@@ -1438,10 +1461,19 @@ ytd-rich-item-renderer:is(:hover, :has(:focus-visible)):not(:has(> #content))::a
   pointer-events: none !important;
   z-index: 60 !important;
 }}
-/* Shorts titles sit in an h3 of the same size with overflow:hidden, which clips
-   the fallback focus ring (§6) unless it is drawn inside the link */
-a[class*="hortsLockupViewModelHostOutsideMetadataEndpoint"]:focus-visible {{
-  outline-offset: calc(var(--s24-ring) * -1) !important;
+/* One ring per card on Tab too: thumbnail, title, avatar and channel links stay
+   quiet because the card's own ring already shows focus. Every host listed here
+   draws that ring on :has(:focus-visible) — don't add one that doesn't, or Tab
+   goes invisible on it. Real buttons (kebab, Watch later) keep theirs. */
+:is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-grid-video-renderer,
+    ytd-grid-playlist-renderer, ytd-grid-channel-renderer,
+    ytd-grid-movie-renderer, ytd-reel-item-renderer,
+    ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2,
+    [class~="shortsLockupViewModelHost"], ytd-playlist-video-renderer,
+    :is(ytd-search, ytd-browse) :is(ytd-video-renderer, ytd-playlist-renderer,
+      ytd-channel-renderer, ytd-radio-renderer))
+  a:not([class*="ytSpecButtonShapeNext"]):focus-visible {{
+  outline: 0 !important;
 }}
 /* the media renderer no longer rings — #content above wraps it */
 ytd-rich-grid-media:hover {{
@@ -1818,8 +1850,9 @@ ytd-thumbnail-overlay-toggle-button-renderer {{
 
 /* Keyboard only: the glyph-only grammar above is fine under a mouse, but the
    glyph rules match :focus-visible on the WRAPPER, which never takes focus, so
-   Tab showed nothing at all. The focused button gets a ring and the glyph. :focus-visible is tripled to (0,5,1) to outrank the outline:0 blocks
-   above, (0,3,1) at most; hover still draws no box. */
+   Tab showed nothing at all. The focused button gets a ring and the glyph.
+   :focus-visible is tripled to (0,5,1) to outrank the outline:0 blocks above,
+   (0,3,1) at most; hover still draws no box. */
 :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-compact-video-renderer,
     ytd-compact-radio-renderer, ytd-compact-playlist-renderer,
     ytd-grid-video-renderer, ytd-playlist-panel-video-renderer,
